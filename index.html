@@ -2,160 +2,329 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a6ff0">
 <title>요리 커맨더</title>
 <style>
-  /* 디자인 방향: 어두운 금속 + 초록 에너지 빛 + 금색 테두리 + 각진 모서리 (직접 만든 모양, 외부 그림·로고·글꼴·음원 없음) */
+  /* v7 디자인: 캐주얼 모바일 경영 게임 스타일 — 굵은 남색 테두리, 입체 버튼, 리본 제목, 밝은 파랑 배경.
+     외부 그림·글꼴·음원 없음 (모두 직접 그린 그림과 페이지가 만드는 소리) */
   :root {
-    --bg: #04070a; --panel: #0c1612; --panel-2: #10201a;
-    --green: #2dff9a; --green-dim: #1b8a58; --gold: #d9b45a; --gold-dim: #8a6f2e;
-    --text: #e6f1ea; --muted: #8fa89a; --red: #ff5c6c;
+    --ink: #1d1640; --ink-2: #2c2366;
+    --b1: #5cc3ff; --b2: #2a6ff0; --b3: #1b3a9e;
+    --yel: #ffcf2e; --yel-d: #e08a00;
+    --grn: #3fd06b; --grn-d: #1c8c3c;
+    --red: #ff5f6d; --red-d: #c0303e;
+    --gry: #dfe6f3; --gry-d: #8e9ab8;
+    --pur: #8a63ff; --pur-d: #5a37c9;
+    --cream: #fff8ea; --cream-2: #ffe9c4;
+    --text: #1d1640; --muted: #6b6690;
+    --r: 18px;
   }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
   body {
-    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px;
-    color: var(--text); font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
-    background:
-      radial-gradient(ellipse at 50% 0%, rgba(45,255,154,.18), transparent 55%),
-      radial-gradient(ellipse at 50% 100%, rgba(217,180,90,.10), transparent 50%),
-      linear-gradient(rgba(45,255,154,.05) 1px, transparent 1px) 0 0 / 40px 40px,
-      linear-gradient(90deg, rgba(45,255,154,.05) 1px, transparent 1px) 0 0 / 40px 40px,
-      var(--bg);
+    min-height: 100vh; color: var(--text); overflow-x: hidden;
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-weight: 700;
+    background: radial-gradient(120% 90% at 50% 0%, var(--b1) 0%, var(--b2) 45%, var(--b3) 100%) fixed;
   }
+  body::before { /* 천천히 흐르는 사선 무늬 */
+    content: ""; position: fixed; inset: -60px; z-index: 0; pointer-events: none;
+    background: repeating-linear-gradient(45deg, rgba(255,255,255,.06) 0 24px, transparent 24px 48px);
+    animation: stripes 6s linear infinite;
+  }
+  @keyframes stripes { to { transform: translateX(67.88px); } }
   .hidden { display: none !important; }
-  button { font-family: inherit; cursor: pointer; }
-  button:focus-visible, .biz:focus-visible, input:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+  button { font-family: inherit; font-weight: 800; cursor: pointer; color: inherit; }
+  :focus-visible { outline: 4px solid #fff; outline-offset: 3px; border-radius: 12px; }
 
-  .board, .modal-box {
-    --cut: 22px; padding: 2px;
-    background: linear-gradient(135deg, var(--gold), var(--gold-dim) 40%, var(--green-dim) 100%);
-    clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
+  /* 테두리 글자 (게임 제목·버튼 글자) */
+  .otl { color: #fff; text-shadow: 2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 2px 0 var(--ink), 0 -2px 0 var(--ink),
+    1.5px 1.5px 0 var(--ink), -1.5px 1.5px 0 var(--ink), 1.5px -1.5px 0 var(--ink), -1.5px -1.5px 0 var(--ink), 0 4px 0 var(--ink); }
+  .otl-lg { text-shadow: 4px 0 0 var(--ink), -4px 0 0 var(--ink), 0 4px 0 var(--ink), 0 -4px 0 var(--ink),
+    3px 3px 0 var(--ink), -3px 3px 0 var(--ink), 3px -3px 0 var(--ink), -3px -3px 0 var(--ink), 0 9px 0 var(--ink); }
+
+  /* 입체 버튼 */
+  .btn {
+    --c: var(--yel); --d: var(--yel-d);
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    border: 3px solid var(--ink); border-radius: var(--r); padding: 12px 20px; font-size: 18px; letter-spacing: .02em;
+    background: var(--c); color: #fff; overflow: hidden; isolation: isolate;
+    box-shadow: inset 0 -6px 0 var(--d), 0 5px 0 var(--ink);
+    transition: transform .08s, box-shadow .08s, filter .15s; user-select: none;
   }
-  .board { width: 100%; max-width: 940px; filter: drop-shadow(0 0 24px rgba(45,255,154,.25)); }
-  .board-in, .modal-in {
-    padding: 24px; background: linear-gradient(180deg, var(--panel-2), var(--panel));
-    clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
-  }
-  .board-in, .modal-in { --cut: 22px; }
+  .btn::after { content: ""; position: absolute; left: 6px; right: 6px; top: 4px; height: 38%; border-radius: 12px 12px 30px 30px;
+    background: linear-gradient(rgba(255,255,255,.55), rgba(255,255,255,.08)); z-index: -1; pointer-events: none; }
+  .btn:hover { filter: brightness(1.06); }
+  .btn:active { transform: translateY(4px); box-shadow: inset 0 -3px 0 var(--d), 0 1px 0 var(--ink); }
+  .btn:disabled { filter: grayscale(.9) brightness(.95); opacity: .55; cursor: not-allowed; transform: none; }
+  .btn > span, .btn > small { position: relative; }
+  .btn-yellow { --c: var(--yel); --d: var(--yel-d); }
+  .btn-green  { --c: var(--grn); --d: var(--grn-d); }
+  .btn-red    { --c: var(--red); --d: var(--red-d); }
+  .btn-blue   { --c: #3d8bff; --d: #1d56c9; }
+  .btn-purple { --c: var(--pur); --d: var(--pur-d); }
+  .btn-gray   { --c: var(--gry); --d: var(--gry-d); color: var(--ink); }
+  .btn-gray .otl { color: var(--ink); text-shadow: none; }
+  .btn-sm { font-size: 15px; padding: 9px 16px; border-radius: 14px; }
+  .btn-xs { font-size: 14px; padding: 7px 12px; border-radius: 12px; box-shadow: inset 0 -4px 0 var(--d), 0 3px 0 var(--ink); }
+  .btn-xs:active { transform: translateY(3px); box-shadow: inset 0 -2px 0 var(--d), 0 0 0 var(--ink); }
+  .btn svg { width: 28px; height: 28px; flex: none; }
+  .btn-badge { position: absolute; top: -2px; right: -2px; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 13px;
+    background: var(--red); color: #fff; border: 3px solid var(--ink); font-size: 13px; line-height: 20px; text-align: center; z-index: 2; }
+  .btn-badge:empty { display: none; }
+  .btn > .btn-badge { position: absolute; }
 
-  /* 첫 게임판 */
-  #startBoard .board-in { min-height: 460px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; }
-  .eyebrow { letter-spacing: .4em; font-size: 12px; color: var(--green); text-transform: uppercase; }
-  #startBoard h1 {
-    margin: 0; font-size: 44px; letter-spacing: .12em; font-weight: 800;
-    background: linear-gradient(180deg, #fff3cf, var(--gold)); -webkit-background-clip: text; background-clip: text; color: transparent;
-    filter: drop-shadow(0 0 12px rgba(217,180,90,.35));
-  }
-  .readout {
-    font-family: Consolas, "Courier New", monospace; font-size: 20px; color: var(--gold);
-    border: 1px solid var(--gold-dim); background: rgba(0,0,0,.35); padding: 8px 22px;
-    clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
-  }
-  .readout b, .money b { color: #fff3cf; text-shadow: 0 0 10px rgba(217,180,90,.7); }
-  .play-btn {
-    margin-top: 10px; font-size: 38px; font-weight: 800; letter-spacing: .2em; padding: 18px 76px 18px 84px;
-    color: #03140c; border: none; background: linear-gradient(180deg, #7dffbf, var(--green) 60%, #12b872);
-    clip-path: polygon(20px 0, 100% 0, calc(100% - 20px) 100%, 0 100%);
-    animation: glow 2.4s ease-in-out infinite;
-  }
-  .play-btn:hover { filter: brightness(1.12); }
-  .play-btn:active { transform: translateY(2px) scale(.99); }
-  @keyframes glow { 0%,100% { filter: drop-shadow(0 0 6px rgba(45,255,154,.5)); } 50% { filter: drop-shadow(0 0 20px rgba(45,255,154,.95)); } }
-  .reset { background: none; border: none; color: var(--muted); text-decoration: underline; font-size: 13px; margin-top: 14px; }
-  .reset:hover { color: var(--text); }
-  .sound-note { font-size: 12px; color: var(--muted); max-width: 420px; }
+  /* 둥근 아이콘 버튼 */
+  .rbtn { width: 48px; height: 48px; flex: none; border-radius: 50%; border: 3px solid var(--ink); background: #3d8bff; padding: 0;
+    display: grid; place-items: center; box-shadow: inset 0 -5px 0 #1d56c9, 0 4px 0 var(--ink); transition: transform .08s, box-shadow .08s; }
+  .rbtn:active { transform: translateY(3px); box-shadow: inset 0 -2px 0 #1d56c9, 0 1px 0 var(--ink); }
+  .rbtn svg { width: 24px; height: 24px; }
 
-  /* 두 번째 게임판 */
-  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
-  .top h2 { margin: 0; font-size: 20px; letter-spacing: .08em; color: var(--gold); }
-  .back, .sound-btn { color: var(--text); border: 1px solid var(--green-dim); background: rgba(45,255,154,.07); padding: 8px 14px; font-size: 14px;
-    clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
-  .back:hover, .sound-btn:hover { background: rgba(45,255,154,.18); }
-  .money { position: relative; font-family: Consolas, "Courier New", monospace; font-size: 22px; color: var(--gold);
-    border: 1px solid var(--gold); background: rgba(0,0,0,.4); padding: 6px 20px;
-    clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
-  .musicbar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; font-size: 13px; color: var(--muted); }
-  .musicbar label { display: flex; align-items: center; gap: 8px; }
-  .musicbar input[type=range] { width: 110px; accent-color: var(--green); }
-  #nowPlaying { color: var(--green); }
+  /* 판·리본 */
+  .panel { position: relative; background: var(--cream); border: 3px solid var(--ink); border-radius: 24px;
+    box-shadow: 0 6px 0 var(--ink), inset 0 -6px 0 rgba(120,80,20,.08); }
+  .ribbon { position: relative; display: inline-block; margin: -22px auto 0; padding: 8px 26px; font-size: 18px; white-space: nowrap;
+    background: #3d8bff; border: 3px solid var(--ink); border-radius: 14px; box-shadow: inset 0 -5px 0 #1d56c9, 0 4px 0 var(--ink); }
+  .ribbon.r-yel { background: var(--yel); box-shadow: inset 0 -5px 0 var(--yel-d), 0 4px 0 var(--ink); }
+  .ribbon.r-grn { background: var(--grn); box-shadow: inset 0 -5px 0 var(--grn-d), 0 4px 0 var(--ink); }
+  .ribbon.r-pur { background: var(--pur); box-shadow: inset 0 -5px 0 var(--pur-d), 0 4px 0 var(--ink); }
+  .ribbon-wrap { text-align: center; }
 
-  .layout { display: grid; grid-template-columns: 1fr 190px; gap: 18px; }
-  .biz-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-  .biz {
-    position: relative; padding: 14px; min-height: 112px; display: flex; flex-direction: column; gap: 4px; cursor: pointer;
-    background: rgba(255,255,255,.03); border: 1px solid #25382f; color: var(--muted);
-    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
-    transition: background .15s, border-color .15s, transform .15s;
-  }
-  .biz:hover { background: rgba(45,255,154,.07); transform: translateY(-2px); }
-  .biz.has { border-color: var(--gold-dim); background: rgba(217,180,90,.06); }
-  .biz.selected { border-color: var(--green); background: rgba(45,255,154,.12); box-shadow: inset 0 0 0 1px var(--green), inset 0 0 24px rgba(45,255,154,.25); color: var(--text); }
-  .biz .num { font-family: Consolas, "Courier New", monospace; font-size: 11px; letter-spacing: .2em; color: var(--green); }
-  .biz .name { font-size: 18px; font-weight: 800; color: var(--text); }
-  .biz .info { font-size: 12.5px; line-height: 1.5; }
-  .biz .stock { font-size: 13px; font-weight: 700; color: var(--gold); margin-top: auto; }
+  /* 동전 */
+  .coin { display: inline-block; width: 26px; height: 26px; flex: none; }
+  .coin svg { width: 100%; height: 100%; display: block; animation: coinSpin 2.6s ease-in-out infinite; transform-origin: 50% 50%; }
+  @keyframes coinSpin { 0%,100% { transform: scaleX(1); } 50% { transform: scaleX(.12); } }
 
-  .side { display: flex; flex-direction: column; gap: 12px; }
-  .side button {
-    font-size: 22px; font-weight: 800; letter-spacing: .25em; padding: 22px 8px 22px 16px; border: none; color: #03140c;
-    clip-path: polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%); transition: filter .15s, transform .1s;
-  }
-  .side button:hover { filter: brightness(1.15) drop-shadow(0 0 10px currentColor); }
-  .side button:active { transform: translateY(2px); }
-  #sellBtn { background: linear-gradient(180deg, #7dffbf, #12b872); }
-  #refundBtn { background: linear-gradient(180deg, #d8e4ee, #8ea3b5); }
-  #workBtn { background: linear-gradient(180deg, #f3d98d, #c99a2e); }
+  /* 화면 공통 */
+  .screen { position: relative; z-index: 1; min-height: 100vh; animation: screenIn .45s cubic-bezier(.2,.9,.3,1.2); }
+  @keyframes screenIn { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
 
-  /* 메뉴판 */
-  .menu-panel { margin-top: 18px; padding: 12px 14px; border: 1px solid var(--green-dim); background: rgba(0,0,0,.3); }
-  .menu-panel h3 { margin: 0 0 10px; font-size: 15px; color: var(--gold); letter-spacing: .05em; }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chip { color: var(--text); background: rgba(255,255,255,.05); border: 1px solid #35493f; padding: 8px 14px; font-size: 14px;
-    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); text-align: left; }
-  .chip small { display: block; color: var(--muted); font-size: 11.5px; }
-  .chip:hover { background: rgba(45,255,154,.12); }
-  .chip.on { background: linear-gradient(180deg, rgba(45,255,154,.35), rgba(45,255,154,.15)); border-color: var(--green); }
+  /* ===== 로고 ===== */
+  .logo { display: flex; flex-direction: column; align-items: center; animation: logoIn .8s cubic-bezier(.2,1.4,.4,1) both; }
+  @keyframes logoIn { from { opacity: 0; transform: scale(.4) rotate(-8deg); } to { opacity: 1; transform: none; } }
+  .logo-hat { width: 96px; height: 96px; margin-bottom: -20px; z-index: 1; animation: hatBob 2.6s ease-in-out infinite; }
+  @keyframes hatBob { 0%,100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-8px) rotate(4deg); } }
+  .logo-title { font-size: clamp(46px, 10vw, 84px); line-height: 1.05; letter-spacing: .02em; color: var(--yel); text-align: center; }
+  .logo-title span { display: inline-block; animation: wordPop 3s ease-in-out infinite; }
+  .logo-title span:nth-child(2) { color: #fff; animation-delay: .25s; }
+  @keyframes wordPop { 0%,80%,100% { transform: none; } 88% { transform: scale(1.06) rotate(-2deg); } }
+  .logo-sub { margin-top: 10px; font-size: 14px; letter-spacing: .5em; padding: 6px 12px 6px 18px; background: var(--ink); color: var(--yel);
+    border-radius: 10px; transform: rotate(-2deg); }
 
-  .msg { margin-top: 14px; min-height: 48px; padding: 12px 16px; font-size: 15px; background: rgba(0,0,0,.4); border-left: 4px solid var(--green); }
-  .msg::before { content: "▶ "; color: var(--green); }
-  .help { margin-top: 10px; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+  /* ===== 로딩 화면 ===== */
+  .splash { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; padding: 24px; cursor: pointer; }
+  .loadbar { width: min(420px, 82vw); height: 30px; padding: 4px; border: 3px solid var(--ink); border-radius: 18px; background: var(--ink-2);
+    box-shadow: 0 5px 0 var(--ink); }
+  .loadfill { height: 100%; width: 0; border-radius: 12px;
+    background: repeating-linear-gradient(-45deg, var(--yel) 0 14px, #ffe27a 14px 28px); background-size: 39.6px 100%;
+    box-shadow: inset 0 -4px 0 rgba(0,0,0,.12); animation: barMove .6s linear infinite; }
+  @keyframes barMove { to { background-position: 39.6px 0; } }
+  .tip { color: #fff; font-size: 15px; text-align: center; text-shadow: 0 2px 0 rgba(0,0,0,.25); min-height: 22px; }
+  .tap { font-size: 20px; background: none; border: none; animation: tapBlink 1.2s ease-in-out infinite; }
+  @keyframes tapBlink { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .55; transform: scale(.96); } }
 
-  /* 판매 창 */
-  .modal { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,.65); }
-  .modal-box { width: 100%; max-width: 560px; }
-  .modal-in { padding: 22px; }
-  .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
-  .modal-head h3 { margin: 0; font-size: 18px; color: var(--gold); }
-  .row { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; align-items: center; padding: 10px 0; border-top: 1px solid #25382f; }
-  .row .nm { font-weight: 800; }
-  .row .sub { font-size: 12.5px; color: var(--muted); }
-  .row .btns { display: flex; gap: 8px; }
-  .row button { padding: 8px 12px; font-weight: 800; font-size: 13px; border: none; color: #03140c; background: linear-gradient(180deg, #7dffbf, #12b872);
-    clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%); }
-  .row button.all { background: linear-gradient(180deg, #f3d98d, #c99a2e); }
-  .row button:disabled { background: #26332d; color: #62756a; cursor: not-allowed; }
-  .modal-foot { margin-top: 12px; min-height: 22px; font-size: 14px; color: var(--green); }
+  /* ===== 로비 ===== */
+  .lobby { display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 18px 18px 30px; }
+  .topbar { width: 100%; max-width: 1180px; display: flex; align-items: center; gap: 10px; }
+  .topbar .sp { flex: 1; }
+  .ticker { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 760px; }
+  .ticker .ic-wrap { width: 58px; height: 58px; animation: tkWave 2.4s ease-in-out infinite; animation-delay: calc(var(--i) * .13s); }
+  @keyframes tkWave { 0%,60%,100% { transform: translateY(0); } 30% { transform: translateY(-12px); } }
+  .btn-play { font-size: 40px; padding: 18px 70px; border-radius: 26px; box-shadow: inset 0 -9px 0 var(--d), 0 8px 0 var(--ink); animation: playPulse 1.6s ease-in-out infinite; }
+  .btn-play:active { transform: translateY(6px); box-shadow: inset 0 -4px 0 var(--d), 0 2px 0 var(--ink); }
+  @keyframes playPulse { 0%,100% { scale: 1; } 50% { scale: 1.05; } }
+  .btn-play::before { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; z-index: 0; pointer-events: none;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent); transform: skewX(-20deg); animation: shine 2.8s ease-in-out infinite; }
+  @keyframes shine { 0%,55% { left: -60%; } 85%,100% { left: 130%; } }
+  .lobby-row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .lobby-note { max-width: 520px; margin: 0; text-align: center; color: rgba(255,255,255,.85); font-size: 13px; font-weight: 600; line-height: 1.6; }
 
-  .float { position: absolute; right: 10px; top: -4px; font-weight: 800; pointer-events: none; animation: rise 1s ease-out forwards; }
-  .float.plus { color: var(--green); text-shadow: 0 0 10px rgba(45,255,154,.8); }
-  .float.minus { color: var(--red); }
-  @keyframes rise { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-34px); } }
-  @keyframes pop { 0% { transform: scale(1); } 50% { transform: scale(1.12); } 100% { transform: scale(1); } }
-  .pop { animation: pop .25s; }
+  /* 레벨 칩 · 돈 알약 */
+  .lvl { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .lv-ava { position: relative; width: 52px; height: 52px; flex: none; border-radius: 50%; border: 3px solid var(--ink); background: var(--pur);
+    box-shadow: inset 0 -5px 0 var(--pur-d), 0 4px 0 var(--ink); display: grid; place-items: center; }
+  .lv-ava svg { width: 36px; height: 36px; margin-top: -4px; }
+  .lv-num { position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); font-size: 12px; padding: 1px 7px; white-space: nowrap;
+    background: var(--yel); border: 2px solid var(--ink); border-radius: 8px; color: var(--ink); }
+  .lv-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .lv-title { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lv-bar { position: relative; width: 150px; height: 18px; border: 3px solid var(--ink); border-radius: 10px; background: var(--ink-2); overflow: hidden; }
+  .lv-fill { height: 100%; width: 0; background: linear-gradient(#b99cff, var(--pur)); transition: width .5s cubic-bezier(.2,.9,.3,1.2); }
+  .lv-xp { position: absolute; inset: 0; display: grid; place-items: center; font-size: 11px; color: #fff; }
+  .coinpill { position: relative; display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 18px 0 6px; flex: none;
+    background: var(--ink-2); border: 3px solid var(--ink); border-radius: 24px; box-shadow: 0 4px 0 var(--ink), inset 0 3px 0 rgba(255,255,255,.12); }
+  .coinpill .coin { width: 40px; height: 40px; margin-left: -14px; filter: drop-shadow(0 3px 0 var(--ink)); }
+  .coinpill b { color: #fff; font-size: 22px; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+  .coinpill .unit { color: var(--yel); font-size: 15px; }
+  .coinpill.bump { animation: bump .3s; }
+  @keyframes bump { 50% { transform: scale(1.14); } }
 
-  /* ===== v6: 직업별 움직이는 아이콘 + 모션 그래픽 (전부 직접 그린 그림 · 외부 이미지 없음) ===== */
-  .board { position: relative; z-index: 1; animation: boardIn .5s cubic-bezier(.2,.8,.2,1); }
-  @keyframes boardIn { from { opacity: 0; transform: translateY(16px) scale(.97); } to { opacity: 1; transform: none; } }
+  /* ===== 게임 화면 ===== */
+  .game { padding: 14px 16px 24px; }
+  .hud { max-width: 1180px; margin: 0 auto 26px; display: flex; align-items: center; gap: 10px; }
+  .hud .sp { flex: 1; }
+  .game-main { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 22px; align-items: start; }
+  .game-main > * { min-width: 0; }
 
-  /* 아이콘 틀 */
-  .ic-wrap { flex: none; width: 62px; height: 62px; padding: 5px; border-radius: 16px; position: relative;
-    background: radial-gradient(circle at 50% 40%, rgba(45,255,154,.16), rgba(0,0,0,.35) 75%); border: 1px solid #2a3f34;
-    transition: transform .2s, box-shadow .2s, border-color .2s; }
-  .ic-wrap.big { width: 84px; height: 84px; padding: 7px; border-radius: 20px; }
-  .ic-wrap.sm { width: 36px; height: 36px; padding: 3px; border-radius: 10px; }
+  /* 가게 목록 */
+  .shop-panel { padding: 26px 12px 12px; position: sticky; top: 12px; }
+  .shop-list { display: flex; flex-direction: column; gap: 10px; max-height: calc(100vh - 170px); overflow-y: auto; padding: 4px 6px 8px 4px; scrollbar-width: thin; }
+  .shop-tile { position: relative; display: flex; align-items: center; gap: 10px; padding: 7px 10px 7px 7px; text-align: left; flex: none;
+    background: #fff; border: 3px solid var(--ink); border-radius: 16px; box-shadow: 0 4px 0 var(--ink); transition: transform .12s, background .12s;
+    animation: tileIn .4s backwards; animation-delay: calc(var(--i) * 40ms); }
+  @keyframes tileIn { from { opacity: 0; transform: translateX(-16px); } }
+  .shop-tile:hover { transform: translateX(3px); }
+  .shop-tile:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+  .shop-tile.on { background: #fff2b0; box-shadow: 0 4px 0 var(--ink), inset 0 0 0 3px var(--yel); }
+  .shop-tile.on::before { content: ""; position: absolute; left: -12px; top: 50%; width: 0; height: 0; transform: translateY(-50%);
+    border: 9px solid transparent; border-left: 11px solid var(--yel); filter: drop-shadow(-2px 0 0 var(--ink)); }
+  .st-txt { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+  .st-no { font-size: 11px; color: var(--muted); letter-spacing: .12em; }
+  .st-name { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .st-sub { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .st-badge { position: absolute; top: -8px; left: 50px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; background: var(--red);
+    color: #fff; border: 2px solid var(--ink); font-size: 12px; line-height: 20px; text-align: center; }
+  .st-badge:empty { display: none; }
+
+  /* 아이콘 틀 (어두운 타일 위에 직업 그림) */
+  .ic-wrap { position: relative; flex: none; width: 58px; height: 58px; padding: 5px; border-radius: 16px; border: 3px solid var(--ink);
+    background: radial-gradient(circle at 50% 35%, #4a3f8f, var(--ink) 80%); box-shadow: inset 0 -4px 0 rgba(0,0,0,.35); }
+  .ic-wrap.sm { width: 42px; height: 42px; padding: 3px; border-radius: 12px; }
   .ic-wrap.act { animation: icAct .6s ease-out; }
-  .biz:hover .ic-wrap { transform: scale(1.08) rotate(-3deg); }
-  .biz.selected .ic-wrap, .menu-panel .ic-wrap { border-color: var(--green); box-shadow: 0 0 16px rgba(45,255,154,.5), inset 0 0 12px rgba(45,255,154,.22); }
+
+  /* 무대 (주방) */
+  .stage-panel { padding: 26px 18px 18px; }
+  .kitchen { position: relative; height: 250px; margin-top: 10px; border: 3px solid var(--ink); border-radius: 20px; overflow: hidden;
+    background:
+      repeating-linear-gradient(0deg, rgba(255,255,255,.45) 0 3px, transparent 3px 40px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.45) 0 3px, transparent 3px 40px),
+      linear-gradient(#ffe8bd, #ffd38a); }
+  .kitchen .counter { position: absolute; left: 0; right: 0; bottom: 0; height: 74px; border-top: 3px solid var(--ink);
+    background: linear-gradient(#d39556 0 10px, #b4733a 10px); }
+  .kitchen .counter::before { content: ""; position: absolute; left: 0; right: 0; top: 18px; height: 3px; background: rgba(0,0,0,.12); }
+  .kitchen .spot { position: absolute; left: 50%; bottom: 62px; width: 260px; height: 38px; transform: translateX(-50%); border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(0,0,0,.28), transparent); }
+  .kitchen .glow { position: absolute; left: 50%; top: 50%; width: 360px; height: 360px; transform: translate(-50%,-58%); pointer-events: none;
+    background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.35) 0 10deg, transparent 10deg 30deg);
+    mask: radial-gradient(closest-side, #000 30%, transparent); -webkit-mask: radial-gradient(closest-side, #000 30%, transparent);
+    animation: rays 18s linear infinite; }
+  @keyframes rays { to { transform: translate(-50%,-58%) rotate(360deg); } }
+  .ic-wrap.hero { position: absolute; left: 50%; bottom: 48px; width: 160px; height: 160px; margin-left: -80px; padding: 12px; border-radius: 34px;
+    border-width: 4px; box-shadow: inset 0 -8px 0 rgba(0,0,0,.35), 0 6px 0 var(--ink); }
+  .ic-wrap.hero.act { animation: heroAct .55s ease-out; }
+  @keyframes heroAct { 0% { transform: none; } 25% { transform: scale(1.12, .9) translateY(6px); } 55% { transform: scale(.95, 1.08) translateY(-10px); } 100% { transform: none; } }
+  .np { position: absolute; left: 12px; top: 12px; padding: 4px 12px; border-radius: 12px; background: rgba(29,22,64,.85); color: #fff;
+    font-size: 12.5px; max-width: 46%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kstat { position: absolute; right: 12px; top: 12px; padding: 4px 12px; border-radius: 12px; background: rgba(29,22,64,.85); color: var(--yel); font-size: 12.5px; }
+  .shelf { position: absolute; left: 14px; right: 14px; bottom: 10px; display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; max-height: 44px; overflow: hidden; }
+  .shelf span { font-size: 22px; filter: drop-shadow(0 2px 0 rgba(0,0,0,.25)); animation: dishIn .35s cubic-bezier(.2,1.6,.4,1) backwards; }
+  @keyframes dishIn { from { transform: translateY(-30px) scale(.4); opacity: 0; } }
+
+  /* 메뉴 카드 */
+  .menu-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 18px 0 16px; }
+  .menu-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 8px 12px;
+    background: #fff; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 5px 0 var(--ink); transition: transform .1s; }
+  .menu-card:hover { transform: translateY(-3px); }
+  .menu-card:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
+  .menu-card.on { background: linear-gradient(#fff6c8, #ffe27a); box-shadow: 0 5px 0 var(--ink), inset 0 0 0 3px #fff; }
+  .menu-card.on::after { content: "✔ 선택"; position: absolute; top: -13px; left: 8px; font-size: 11.5px; white-space: nowrap;
+    padding: 2px 10px; border-radius: 10px; background: var(--grn); color: #fff; border: 2px solid var(--ink); }
+  .mc-emoji { font-size: 42px; line-height: 1.1; filter: drop-shadow(0 3px 0 rgba(0,0,0,.18)); }
+  .mc-name { font-size: 15.5px; text-align: center; }
+  .mc-price { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px 2px 4px; border-radius: 12px; background: var(--ink-2); color: #fff; font-size: 14px; }
+  .mc-price .coin { width: 20px; height: 20px; } .mc-price .coin svg { animation: none; }
+  .mc-have { position: absolute; top: 8px; right: 8px; font-size: 12px; color: var(--muted); }
+  .mc-have.has { color: #fff; background: var(--red); border: 2px solid var(--ink); border-radius: 10px; padding: 0 7px; top: -10px; right: -8px; font-size: 13px; }
+  .em { display: inline-block; animation: emBob 2.2s ease-in-out infinite; animation-delay: var(--d, 0s); }
+  .menu-card.on .em { animation: emWiggle .9s ease-in-out infinite; }
+  @keyframes emBob { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-3px) rotate(-6deg); } }
+  @keyframes emWiggle { 0%,100% { transform: rotate(-10deg) scale(1.05); } 50% { transform: rotate(10deg) scale(1.15); } }
+
+  /* 행동 버튼 */
+  .actions { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.2fr) minmax(0, 1fr); gap: 12px; }
+  .actions .btn { padding: 16px 10px; font-size: 21px; flex-direction: column; gap: 2px; min-height: 84px; }
+  .actions .btn small { font-size: 12px; opacity: .95; }
+  .act-row { display: flex; align-items: center; gap: 8px; }
+  .hint { margin-top: 14px; padding: 10px 14px; border-radius: 14px; background: rgba(29,22,64,.07); color: var(--muted); font-size: 14px; font-weight: 600; text-align: center; min-height: 42px; }
+  .bi-tilt { animation: tiltB 1s ease-in-out infinite; transform-origin: 50% 50%; transform-box: fill-box; }
+  .bi-egg { animation: tossB 1s ease-in-out infinite; transform-origin: 50% 50%; transform-box: fill-box; }
+  .bi-rot { animation: spinR 3s linear infinite reverse; transform-origin: 50% 50%; transform-box: fill-box; }
+  @keyframes tiltB { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+  @keyframes tossB { 0%,70%,100% { transform: translateY(0); } 35% { transform: translateY(-7px) rotate(180deg); } }
+  @keyframes spinR { to { transform: rotate(360deg); } }
+
+  /* ===== 팝업 ===== */
+  .modal { position: fixed; inset: 0; z-index: 40; display: flex; align-items: flex-start; justify-content: center; padding: 40px 14px 20px; overflow-y: auto;
+    background: rgba(14,10,40,.62); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); animation: fadeIn .2s; }
+  @keyframes fadeIn { from { opacity: 0; } }
+  .modal-shell { margin: auto; }
+  .pop { width: 100%; max-width: 520px; padding: 34px 20px 20px; animation: popIn .35s cubic-bezier(.2,1.5,.4,1); }
+  @keyframes popIn { from { transform: scale(.6); opacity: 0; } }
+  .pop .ribbon-wrap { position: absolute; left: 0; right: 0; top: 0; transform: translateY(-50%); margin: 0; }
+  .pop .ribbon { margin: 0; font-size: 20px; }
+  .modal-shell { position: relative; width: 100%; max-width: 520px; margin: auto; }
+  .xbtn { position: absolute; top: -14px; right: -10px; z-index: 3; width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--ink);
+    background: var(--red); color: #fff; font-size: 20px; box-shadow: inset 0 -4px 0 var(--red-d), 0 3px 0 var(--ink); }
+  .xbtn:active { transform: translateY(3px); box-shadow: inset 0 -2px 0 var(--red-d); }
+  .sell-head { display: flex; align-items: center; gap: 10px; margin: 6px 0 10px; font-size: 17px; }
+  .srow { display: grid; grid-template-columns: auto 1fr auto auto; gap: 10px; align-items: center; padding: 10px; margin-top: 10px;
+    background: #fff; border: 3px solid var(--ink); border-radius: 16px; box-shadow: 0 3px 0 var(--ink); }
+  .sr-emoji { font-size: 32px; }
+  .sr-txt { display: flex; flex-direction: column; min-width: 0; }
+  .sr-txt small { color: var(--muted); font-weight: 600; font-size: 12.5px; }
+  .srow .btn small { font-size: 11.5px; }
+  .pop-msg { margin-top: 14px; min-height: 24px; text-align: center; color: var(--grn-d); font-size: 15px; }
+  .ask-text { white-space: pre-line; text-align: center; font-size: 16px; line-height: 1.6; margin: 10px 0 20px; font-weight: 600; }
+  .pop-btns { display: flex; gap: 12px; justify-content: center; }
+  .pop-btns .btn { flex: 1; max-width: 200px; }
+  .set-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 4px; border-bottom: 2px dashed rgba(29,22,64,.15); }
+  .set-row:last-of-type { border-bottom: none; }
+  .switch { position: relative; width: 74px; height: 38px; border-radius: 20px; border: 3px solid var(--ink); background: var(--gry-d); padding: 0; flex: none; }
+  .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); transition: left .15s; }
+  .switch.on { background: var(--grn); } .switch.on::after { left: 38px; }
+  input[type=range] { accent-color: var(--yel); width: 170px; }
+  .small-note { font-size: 12.5px; color: var(--muted); font-weight: 600; line-height: 1.6; margin: 12px 4px 0; }
+  .lvlup { text-align: center; }
+  .lvlup .burst { position: relative; width: 170px; height: 170px; margin: 6px auto 4px; display: grid; place-items: center; }
+  .lvlup .burst::before { content: ""; position: absolute; inset: -30px; border-radius: 50%;
+    background: repeating-conic-gradient(var(--yel) 0 12deg, #fff3b0 12deg 24deg); animation: spinR 10s linear infinite;
+    mask: radial-gradient(closest-side, #000 55%, transparent); -webkit-mask: radial-gradient(closest-side, #000 55%, transparent); }
+  .lvlup .lv-ava { width: 120px; height: 120px; z-index: 1; } .lvlup .lv-ava svg { width: 84px; height: 84px; }
+  .lvlup .big { font-size: 38px; margin: 6px 0 2px; }
+  .lvlup p { margin: 4px 0 18px; font-size: 17px; }
+
+  /* 알림 말풍선 */
+  .toasts { position: fixed; left: 50%; top: 12px; z-index: 70; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; width: max-content; max-width: 92vw; }
+  .toast { display: flex; align-items: center; gap: 8px; padding: 9px 18px; border-radius: 16px; border: 3px solid var(--ink); background: #fff;
+    box-shadow: 0 4px 0 var(--ink); font-size: 15.5px; animation: toastIn .35s cubic-bezier(.2,1.5,.4,1); }
+  .toast.good { background: #d9ffe3; } .toast.warn { background: #ffe1e4; } .toast.info { background: #fff6cc; }
+  .toast .coin { width: 22px; height: 22px; }
+  .toast.out { animation: toastOut .3s forwards; }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(-20px) scale(.8); } }
+  @keyframes toastOut { to { opacity: 0; transform: translateY(-14px); } }
+
+  /* 처음 안내 (코치) */
+  .coach { position: fixed; inset: 0; z-index: 60; }
+  .coach-hole { position: fixed; border-radius: 20px; box-shadow: 0 0 0 9999px rgba(14,10,40,.68); border: 3px dashed var(--yel);
+    transition: all .3s cubic-bezier(.2,.9,.3,1); pointer-events: none; animation: holePulse 1.2s ease-in-out infinite; }
+  @keyframes holePulse { 50% { border-color: #fff; } }
+  .coach-bubble { position: fixed; padding: 16px 16px 14px; background: #fff; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 5px 0 var(--ink);
+    transition: top .3s, left .3s; }
+  .coach-bubble p { margin: 0 0 12px; font-size: 16px; line-height: 1.55; }
+  .coach-foot { display: flex; align-items: center; gap: 8px; }
+  .coach-foot .step { flex: 1; color: var(--muted); font-size: 13px; }
+
+  /* 효과 */
+  #fx { position: fixed; inset: 0; pointer-events: none; z-index: 80; overflow: hidden; }
+  .fxp { position: absolute; left: 0; top: 0; line-height: 1; font-size: 28px; will-change: transform, opacity; }
+  .fxp .coin { width: 28px; height: 28px; display: block; } .fxp .coin svg { animation: none; }
+  .fxp.plus { font-size: 22px; } .conf { width: 10px; height: 14px; border-radius: 2px; border: 1.5px solid var(--ink); }
+  .amb { position: fixed; bottom: -60px; z-index: 0; pointer-events: none; opacity: 0; animation: ambUp linear infinite; }
+  @keyframes ambUp { 0% { transform: translateY(0) rotate(0); opacity: 0; } 10%,85% { opacity: .22; } 100% { transform: translateY(-115vh) rotate(300deg); opacity: 0; } }
+  .shake { animation: shake .35s; }
+  @keyframes shake { 20% { transform: translateX(-5px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(3px); } }
+
+  /* ===== 직업 아이콘 움직임 (v6와 같음) ===== */
   .ic { width: 100%; height: 100%; display: block; }
   .ic * { transform-box: fill-box; transform-origin: 50% 50%; }
   .ic .bob   { animation: icBob 2s ease-in-out infinite; }
@@ -199,113 +368,180 @@
   @keyframes icTw    { 0%,100% { transform: scale(.2); opacity: .2; } 50% { transform: scale(1); opacity: 1; } }
   @keyframes icAct   { 0% { transform: scale(1); } 25% { transform: scale(1.28) rotate(-8deg); } 55% { transform: scale(.94) rotate(4deg); } 100% { transform: scale(1); } }
 
-  /* 카드 · 메뉴판 */
-  .biz { flex-direction: row; align-items: center; gap: 12px; animation: cardIn .45s backwards; animation-delay: calc(var(--i, 0) * 50ms); }
-  @keyframes cardIn { from { opacity: 0; transform: translateX(-14px) scale(.96); } to { opacity: 1; transform: none; } }
-  .biz-txt { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
-  .biz .stock { margin-top: 2px; } .biz .stock:empty { display: none; }
-  .mhead { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
-  .menu-panel h3 { margin: 0; }
-  .em { display: inline-block; animation: emBob 2.2s ease-in-out infinite; animation-delay: var(--d, 0s); }
-  .chip.on .em { animation: emWiggle .9s ease-in-out infinite; }
-  @keyframes emBob { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-2px) rotate(-6deg); } }
-  @keyframes emWiggle { 0%,100% { transform: rotate(-12deg) scale(1.1); } 50% { transform: rotate(12deg) scale(1.25); } }
-  #sellTitle { display: flex; align-items: center; gap: 10px; }
-
-  /* 처음 화면: 직업 아이콘 줄 + 반짝이는 제목 */
-  .ticker { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 730px; }
-  .ticker .ic-wrap { width: 54px; height: 54px; animation: tkWave 2.4s ease-in-out infinite; animation-delay: calc(var(--i) * .14s); }
-  @keyframes tkWave { 0%,60%,100% { transform: translateY(0); } 30% { transform: translateY(-10px); } }
-  #startBoard h1 { background: linear-gradient(100deg, #d9b45a 30%, #fffbea 50%, #d9b45a 70%); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; animation: shimmer 4s linear infinite; }
-  @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
-  .eyebrow { animation: blink 3s ease-in-out infinite; }
-  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: .4; } }
-
-  /* 돈(동전)과 버튼 그림 */
-  .readout, .money { display: inline-flex; align-items: center; gap: 8px; }
-  .coin { display: inline-block; width: 22px; height: 22px; flex: none; }
-  .coin svg { width: 100%; height: 100%; display: block; animation: icCoin 2.6s ease-in-out infinite; }
-  @keyframes icCoin { 0%,100% { transform: scaleX(1); } 50% { transform: scaleX(.12); } }
-  .side button { display: flex; align-items: center; justify-content: center; gap: 10px; }
-  .side button svg { width: 30px; height: 30px; flex: none; }
-  .side button .coin { width: 28px; height: 28px; }
-  .bi-rot { animation: icSpin 3s linear infinite reverse; transform-origin: 50% 50%; transform-box: fill-box; }
-  .bi-tilt { animation: icTilt 1s ease-in-out infinite; transform-origin: 50% 50%; transform-box: fill-box; }
-  .bi-egg { animation: icToss 1s ease-in-out infinite; transform-origin: 50% 50%; transform-box: fill-box; }
-
-  /* 배경에 천천히 떠오르는 음식 그림 · 튀어 오르는 효과 */
-  .amb { position: fixed; bottom: -50px; z-index: 0; pointer-events: none; opacity: 0; animation: ambUp linear infinite; }
-  @keyframes ambUp { 0% { transform: translateY(0) rotate(0); opacity: 0; } 10%,85% { opacity: .15; } 100% { transform: translateY(-115vh) rotate(300deg); opacity: 0; } }
-  #fx { position: fixed; inset: 0; pointer-events: none; z-index: 60; overflow: hidden; }
-  .fxp { position: absolute; left: 0; top: 0; line-height: 1; font-size: 26px; will-change: transform, opacity; }
-  .fxp .coin { width: 24px; height: 24px; display: block; } .fxp .coin svg { animation: none; }
-
-  @media (min-width: 641px) { .side { position: sticky; top: 16px; align-self: start; } }
-  @media (max-width: 640px) {
-    .board-in { padding: 18px 14px; }
-    .layout { grid-template-columns: 1fr; }
-    .side { flex-direction: row; gap: 8px; }
-    .side button { flex: 1; font-size: 17px; letter-spacing: .1em; padding: 16px 4px; }
-    .play-btn { font-size: 30px; padding: 16px 52px; }
-    #startBoard h1 { font-size: 32px; }
-    .row { grid-template-columns: 1fr; }
+  /* ===== 화면 크기별 배치 ===== */
+  @media (max-width: 960px) {
+    .game-main { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+    .shop-panel { position: static; padding: 24px 8px 8px; }
+    .shop-list { flex-direction: row; overflow-x: auto; overflow-y: visible; max-height: none; padding: 14px 6px 12px; scroll-snap-type: x proximity; }
+    .shop-tile { flex-direction: column; width: 104px; padding: 8px 6px; gap: 6px; text-align: center; scroll-snap-align: start; }
+    .shop-tile:hover { transform: translateY(-3px); }
+    .shop-tile.on::before { left: 50%; top: auto; bottom: -14px; transform: translateX(-50%); border: 9px solid transparent; border-top: 11px solid var(--yel);
+      filter: drop-shadow(0 2px 0 var(--ink)); }
+    .st-txt { align-items: center; width: 100%; } .st-name { font-size: 13px; max-width: 92px; } .st-sub { display: none; }
+    .st-badge { left: auto; right: -6px; }
   }
-  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  @media (max-width: 600px) {
+    .game { padding: 10px 10px 18px; }
+    .hud { gap: 7px; margin-bottom: 22px; }
+    .rbtn { width: 42px; height: 42px; } .rbtn svg { width: 20px; height: 20px; }
+    .lv-ava { width: 44px; height: 44px; } .lv-ava svg { width: 30px; height: 30px; }
+    .lv-bar { width: 84px; } .lv-title { font-size: 13px; max-width: 84px; }
+    .hud .lv-body { display: none; }
+    .menu-card.on::after { content: "✔"; padding: 1px 8px; }
+    .actions .btn small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; font-size: 11px; }
+    .coinpill { height: 40px; padding-right: 12px; } .coinpill b { font-size: 18px; } .coinpill .coin { width: 34px; height: 34px; }
+    .stage-panel { padding: 24px 10px 12px; }
+    .kitchen { height: 210px; } .ic-wrap.hero { width: 130px; height: 130px; margin-left: -65px; }
+    .menu-cards { gap: 8px; } .mc-emoji { font-size: 34px; } .mc-name { font-size: 13px; }
+    .actions { position: sticky; bottom: 8px; z-index: 5; gap: 8px; padding: 8px; margin: 0 -6px; border-radius: 22px;
+      background: rgba(255,248,234,.92); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+    .actions .btn { font-size: 17px; min-height: 70px; padding: 10px 4px; } .actions .btn svg { width: 24px; height: 24px; }
+    .btn-play { font-size: 32px; padding: 16px 54px; }
+    .srow { grid-template-columns: auto 1fr; } .srow .btn { grid-column: span 1; }
+    .ribbon { font-size: 16px; padding: 7px 18px; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
 
-<!-- 첫 번째 게임판: 가운데 플레이 버튼 -->
-<main class="board" id="startBoard"><div class="board-in">
-  <div class="eyebrow">Kitchen Ready</div>
-  <h1>요리 커맨더</h1>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<!-- ① 로딩 화면 -->
+<section class="screen splash" id="splash">
+  <div class="logo">
+    <div class="logo-hat" data-ui="hat"></div>
+    <h1 class="logo-title otl-lg" style="margin:0"><span>요리</span> <span>커맨더</span></h1>
+    <div class="logo-sub">COOKING TYCOON</div>
+  </div>
+  <div class="loadbar" role="progressbar" aria-label="불러오는 중"><div class="loadfill" id="loadFill"></div></div>
+  <div class="tip" id="tip"></div>
+  <button class="tap otl" id="tapStart" hidden>화면을 눌러 시작!</button>
+</section>
+
+<!-- ② 로비 -->
+<section class="screen lobby hidden" id="lobby">
+  <div class="topbar">
+    <div class="lvl" data-lvl><div class="lv-ava"><span data-ui="hat"></span><span class="lv-num">Lv.1</span></div>
+      <div class="lv-body"><span class="lv-title otl">견습 요리사</span><div class="lv-bar"><div class="lv-fill"></div><span class="lv-xp">0 / 5</span></div></div></div>
+    <div class="sp"></div>
+    <div class="coinpill"><span class="coin" data-coin></span><b data-money>100</b><span class="unit">원</span></div>
+    <button class="rbtn" data-act="settings" aria-label="설정"><span data-ui="gear"></span></button>
+  </div>
+  <div class="logo">
+    <div class="logo-hat" data-ui="hat"></div>
+    <h1 class="logo-title otl-lg" style="margin:0"><span>요리</span> <span>커맨더</span></h1>
+    <div class="logo-sub">COOKING TYCOON</div>
+  </div>
   <div class="ticker" id="ticker" aria-hidden="true"></div>
-  <div class="readout"><span class="coin" data-coin></span>내 자금 <b id="startMoney">100</b> 원</div>
-  <button class="play-btn" id="playBtn">플레이</button>
-  <div class="sound-note">🎵 플레이를 누르면 사업마다 다른 음악이 나와요. 소리는 게임 화면에서 끄거나 줄일 수 있어요.</div>
-  <button class="reset" id="resetBtn">처음부터 다시 (100원으로)</button>
-</div></main>
+  <button class="btn btn-yellow btn-play" id="playBtn"><span class="otl-lg" style="font-size:inherit">플레이</span></button>
+  <div class="lobby-row">
+    <button class="btn btn-blue btn-sm" data-act="help"><span class="otl">❓ 하는 방법</span></button>
+    <button class="btn btn-purple btn-sm" data-act="settings"><span class="otl">⚙ 설정</span></button>
+  </div>
+  <p class="lobby-note">요리 가게 11곳 · 메뉴 33가지 · 가게마다 다른 음악<br>음악과 효과음은 이 페이지가 직접 만드는 소리라 저작권 걱정이 없어요.</p>
+</section>
 
-<!-- 두 번째 게임판: 오른쪽에 판매 · 환불 · 작업 -->
-<main class="board hidden" id="gameBoard"><div class="board-in">
-  <div class="top">
-    <button class="back" id="backBtn">◀ 처음 화면</button>
-    <h2>요리 사업을 골라 자금을 모아라</h2>
-    <div class="money" id="moneyBox"><span class="coin" data-coin></span>자금 <b id="money">100</b> 원</div>
-  </div>
-  <div class="musicbar">
-    <button class="sound-btn" id="soundBtn" aria-pressed="true">🔊 소리 켜짐</button>
-    <label>볼륨 <input type="range" id="vol" min="0" max="100" value="50" aria-label="볼륨"></label>
-    <span id="nowPlaying">♪</span>
-  </div>
-  <div class="layout">
-    <div class="biz-list" id="bizList"></div>
-    <div class="side">
-      <button id="sellBtn"><span class="coin" data-coin></span>판매</button>
-      <button id="refundBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="bi-rot"><path d="M20 12a8 8 0 1 1-2.6-5.9" fill="none" stroke="#03140c" stroke-width="2.8" stroke-linecap="round"/><path d="M21.5 2.5v7.5h-7.5z" fill="#03140c"/></g></svg>환불</button>
-      <button id="workBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="bi-tilt"><circle cx="10" cy="15" r="7.5" fill="#03140c"/><circle cx="10" cy="15" r="5.2" fill="#4b5a52"/><path d="M17 12l6-4" stroke="#03140c" stroke-width="3" stroke-linecap="round"/></g><circle class="bi-egg" cx="10" cy="13" r="2.8" fill="#ffd76a"/></svg>작업</button>
-    </div>
-  </div>
-  <div class="menu-panel" id="menuPanel"></div>
-  <div class="msg" id="msg">요리 사업 카드를 눌러 고르고, 메뉴를 정한 뒤 「작업」을 눌러 보세요. 돈은 안 들어요!</div>
-  <div class="help">
-    작업 = 고른 메뉴 1인분 만들기 (공짜) · 판매 = 메뉴를 골라 팔아서 돈 받기 · 환불 = 방금 판 것을 손님에게 돌려주기 (음식은 다시 돌아와요)<br>
-    🎵 음악과 효과음은 이 페이지가 직접 만들어 내는 소리예요. 남의 노래나 음원 파일을 쓰지 않아서 저작권 걱정이 없어요.
-  </div>
-</div></main>
+<!-- ③ 게임 -->
+<section class="screen game hidden" id="game">
+  <header class="hud">
+    <button class="rbtn" id="homeBtn" aria-label="처음 화면으로"><span data-ui="home"></span></button>
+    <div class="lvl" data-lvl><div class="lv-ava"><span data-ui="hat"></span><span class="lv-num">Lv.1</span></div>
+      <div class="lv-body"><span class="lv-title otl">견습 요리사</span><div class="lv-bar"><div class="lv-fill"></div><span class="lv-xp">0 / 5</span></div></div></div>
+    <div class="sp"></div>
+    <div class="coinpill" id="moneyBox"><span class="coin" data-coin></span><b data-money>100</b><span class="unit">원</span></div>
+    <button class="rbtn" id="sndBtn" aria-label="소리 끄기"><span data-ui="snd"></span></button>
+    <button class="rbtn" data-act="settings" aria-label="설정"><span data-ui="gear"></span></button>
+  </header>
 
-<!-- 판매 창: 메뉴를 골라 판다 -->
+  <div class="game-main">
+    <aside class="panel shop-panel">
+      <div class="ribbon-wrap"><div class="ribbon otl" style="position:absolute;left:50%;top:0;transform:translate(-50%,-50%);margin:0">요리 가게</div></div>
+      <div class="shop-list" id="shopList" role="listbox" aria-label="요리 가게 고르기"></div>
+    </aside>
+
+    <main class="panel stage-panel">
+      <div class="ribbon-wrap" style="position:absolute;left:0;right:0;top:0;transform:translateY(-50%)"><div class="ribbon r-yel otl" id="stageTitle" style="margin:0">도시락 가게 사장</div></div>
+      <div class="kitchen" id="kitchen">
+        <div class="glow"></div>
+        <div class="np" id="nowPlaying">♪</div>
+        <div class="kstat" id="kstat"></div>
+        <div class="spot"></div>
+        <div class="counter"></div>
+        <div class="ic-wrap hero" id="stageIcon"></div>
+        <div class="shelf" id="shelf" aria-hidden="true"></div>
+      </div>
+      <div class="menu-cards" id="menuCards" role="radiogroup" aria-label="만들 메뉴"></div>
+      <div class="actions">
+        <button class="btn btn-yellow" id="cookBtn"><span class="act-row"><span data-ui="pan"></span><span class="otl">요리하기</span></span><small class="otl">공짜 · 1인분</small></button>
+        <button class="btn btn-green" id="sellBtn"><span class="act-row"><span class="coin" data-coin></span><span class="otl">판매</span></span><small class="otl" id="sellSub">만든 요리 팔기</small><span class="btn-badge" id="sellBadge"></span></button>
+        <button class="btn btn-gray" id="refundBtn"><span class="act-row"><span data-ui="undo"></span><span>환불</span></span><small id="refundSub">방금 판 것</small></button>
+      </div>
+      <div class="hint" id="hint" aria-live="polite">가게를 고르고, 메뉴를 고른 뒤 「요리하기」!</div>
+    </main>
+  </div>
+</section>
+
+<!-- 판매 창 -->
 <div class="modal hidden" id="sellModal" role="dialog" aria-modal="true" aria-labelledby="sellTitle">
-  <div class="modal-box"><div class="modal-in">
-    <div class="modal-head"><h3 id="sellTitle">판매</h3><button class="back" id="sellClose">닫기 ✕</button></div>
-    <div id="sellRows"></div>
-    <div class="modal-foot" id="sellMsg"></div>
-  </div></div>
+  <div class="modal-shell"><button class="xbtn" data-close aria-label="닫기">✕</button>
+    <div class="panel pop">
+      <div class="ribbon-wrap"><div class="ribbon r-grn otl" id="sellTitle">판매하기</div></div>
+      <div class="sell-head" id="sellHead"></div>
+      <div id="sellRows"></div>
+      <div class="pop-msg" id="sellMsg"></div>
+    </div></div>
+</div>
+
+<!-- 설정 창 -->
+<div class="modal hidden" id="setModal" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+  <div class="modal-shell"><button class="xbtn" data-close aria-label="닫기">✕</button>
+    <div class="panel pop">
+      <div class="ribbon-wrap"><div class="ribbon r-pur otl" id="setTitle">설정</div></div>
+      <div class="set-row"><span>🔊 소리</span><button class="switch on" id="sndToggle" role="switch" aria-checked="true" aria-label="소리"></button></div>
+      <div class="set-row"><label for="vol">🎚 볼륨</label><input type="range" id="vol" min="0" max="100" value="50"></div>
+      <div class="set-row"><span id="setNow" style="font-size:14px;color:var(--muted)"></span></div>
+      <div class="set-row"><span>❓ 하는 방법 다시 보기</span><button class="btn btn-blue btn-xs" data-act="help"><span class="otl">보기</span></button></div>
+      <div class="set-row"><span>🔄 처음부터 다시 (100원)</span><button class="btn btn-red btn-xs" id="resetBtn"><span class="otl">초기화</span></button></div>
+      <p class="small-note">게임 돈과 레벨은 이 브라우저에만 저장돼요. 음악·효과음은 페이지가 직접 만드는 소리(직접 만든 곡)이고, 가게 그림·버튼 그림은 직접 그렸어요. 메뉴 그림은 기기에 들어 있는 이모지예요.</p>
+    </div></div>
+</div>
+
+<!-- 확인 창 -->
+<div class="modal hidden" id="askModal" role="alertdialog" aria-modal="true" aria-labelledby="askTitle">
+  <div class="modal-shell" style="max-width:440px">
+    <div class="panel pop">
+      <div class="ribbon-wrap"><div class="ribbon r-yel otl" id="askTitle">확인</div></div>
+      <p class="ask-text" id="askText"></p>
+      <div class="pop-btns"><button class="btn btn-gray" id="askNo"><span>취소</span></button><button class="btn btn-red" id="askYes"><span class="otl">확인</span></button></div>
+    </div></div>
+</div>
+
+<!-- 레벨 업 창 -->
+<div class="modal hidden" id="lvlModal" role="dialog" aria-modal="true" aria-labelledby="lvlBig">
+  <div class="modal-shell" style="max-width:420px">
+    <div class="panel pop lvlup">
+      <div class="ribbon-wrap"><div class="ribbon r-pur otl">축하해요!</div></div>
+      <div class="burst"><div class="lv-ava"><span data-ui="hat"></span></div></div>
+      <div class="big otl-lg" id="lvlBig" style="color:var(--yel)">레벨 업!</div>
+      <p id="lvlText"></p>
+      <button class="btn btn-yellow" data-close style="min-width:200px"><span class="otl">좋아요!</span></button>
+    </div></div>
+</div>
+
+<!-- 처음 안내 -->
+<div class="coach hidden" id="coach">
+  <div class="coach-hole" id="coachHole"></div>
+  <div class="coach-bubble" id="coachBubble" role="dialog" aria-live="polite">
+    <p id="coachText"></p>
+    <div class="coach-foot"><span class="step" id="coachStep"></span>
+      <button class="btn btn-gray btn-xs" id="coachSkip"><span>건너뛰기</span></button>
+      <button class="btn btn-yellow btn-xs" id="coachNext"><span class="otl">다음</span></button></div>
+  </div>
 </div>
 
 <script>
-  // ===== 요리 사업 11가지, 사업마다 메뉴 3가지 (이름·값은 Claude가 정함) =====
-  // n 이름 / u 단위 / p 1개 가격 / e 그림
+  // ===== 가게·메뉴·아이콘·저장 (v6와 같음) =====
   const BUSINESSES = [
     { id: 1, icon: "🍱", name: "도시락 가게 사장", menu: [
       { n: "김치 도시락", u: "개", p: 20, e: "🍱" }, { n: "불고기 도시락", u: "개", p: 25, e: "🍱" }, { n: "돈까스 도시락", u: "개", p: 35, e: "🍱" } ] },
@@ -431,6 +667,19 @@
   const total = b => b.menu.reduce((a, _, i) => a + have(b, i), 0);
   const menuIdx = b => state.menuSel[b.id] || 0;
 
+  // ===== v7: 화면용 작은 그림 (직접 그림) =====
+  const gearRects = [0, 45, 90, 135, 180, 225, 270, 315].map(a => `<rect x="10" y="1.5" width="4" height="5.5" rx="1.2" transform="rotate(${a} 12 12)"/>`).join("");
+  const UI = {
+    hat: `<svg viewBox="0 0 64 64" aria-hidden="true" style="width:100%;height:100%;display:block"><path d="M17 39C8 39 5 31 9 25C12 21 17 20 21 22C21 14 27 9 33 9C40 9 45 14 45 21C49 19 55 20 57 26C60 32 56 39 48 39Z" fill="#fff" stroke="#1d1640" stroke-width="3.5" stroke-linejoin="round"/><path d="M18 38H47V50C47 52 45 53 43 53H22C20 53 18 52 18 50Z" fill="#fff" stroke="#1d1640" stroke-width="3.5" stroke-linejoin="round"/><path d="M26 42V49M32.5 42V49M39 42V49" stroke="#c9cfe6" stroke-width="3" stroke-linecap="round"/><path d="M22 27C23 23 26 21 29 21" stroke="#e3e7f5" stroke-width="3" stroke-linecap="round" fill="none"/></svg>`,
+    home: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 11v9h4.5v-5h3v5H18v-9" fill="#fff"/></svg>`,
+    gear: `<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="#fff">${gearRects}<circle cx="12" cy="12" r="7"/></g><circle cx="12" cy="12" r="2.8" fill="#3d8bff"/></svg>`,
+    sndOn: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4.5v15L7 15H3z" fill="#fff"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>`,
+    sndOff: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4.5v15L7 15H3z" fill="#fff"/><path d="M15.5 9l5.5 6M21 9l-5.5 6" stroke="#ff8a95" stroke-width="2.6" stroke-linecap="round"/></svg>`,
+    pan: `<svg viewBox="0 0 24 24" aria-hidden="true"><g class="bi-tilt"><circle cx="10" cy="15" r="7.5" fill="#1d1640"/><circle cx="10" cy="15" r="5.2" fill="#4b4f6b"/><path d="M17 12l6-4" stroke="#1d1640" stroke-width="3.2" stroke-linecap="round"/></g><circle class="bi-egg" cx="10" cy="13" r="3" fill="#fff" stroke="#1d1640" stroke-width="1.2"/><circle class="bi-egg" cx="10" cy="13" r="1.4" fill="#ffb000"/></svg>`,
+    undo: `<svg viewBox="0 0 24 24" aria-hidden="true"><g class="bi-rot"><path d="M20 12a8 8 0 1 1-2.6-5.9" fill="none" stroke="#1d1640" stroke-width="3" stroke-linecap="round"/><path d="M21.5 2.5v7.5h-7.5z" fill="#1d1640"/></g></svg>`
+  };
+
+  // ===== 음악 (v6와 같은 곡, 표시만 v7 화면에 맞춤) =====
   // ===== 음악: 브라우저가 직접 만들어 내는 소리 (음원 파일·남의 곡 없음) =====
   // 사업마다 속도·음계·화음·악기 소리를 다르게 해서 서로 다른 분위기의 곡이 나온다.
   // 멜로디는 정해진 규칙으로 만든 직접 작곡(자동 작곡)이라 기존 곡을 베끼지 않는다.
@@ -522,10 +771,13 @@
       melody = buildMelody(cur); step = 0; next = ctx.currentTime + 0.08; timer = setInterval(tick, 25);
     }
     function label() {
-      $("nowPlaying").textContent = cur ? "♪ 지금 나오는 곡: " + cur.title + " (직접 만든 곡)" : "♪";
-      $("soundBtn").textContent = on ? "🔊 소리 켜짐" : "🔇 소리 꺼짐";
-      $("soundBtn").setAttribute("aria-pressed", on);
-      $("vol").value = Math.round(vol * 100);
+      const t = cur ? cur.title : "";
+      const np = $("nowPlaying"); if (np) np.textContent = t ? "♪ " + t : "♪";
+      const sn = $("setNow"); if (sn) sn.textContent = t ? "🎵 지금 나오는 곡: " + t + " (직접 만든 곡)" : "🎵 아직 나오는 곡이 없어요";
+      document.querySelectorAll("[data-ui=snd]").forEach(e => { e.innerHTML = on ? UI.sndOn : UI.sndOff; });
+      const sb = $("sndBtn"); if (sb) sb.setAttribute("aria-label", on ? "소리 끄기" : "소리 켜기");
+      const tg = $("sndToggle"); if (tg) { tg.setAttribute("aria-checked", String(on)); tg.classList.toggle("on", on); }
+      const v = $("vol"); if (v) v.value = Math.round(vol * 100);
     }
     function persist() { try { localStorage.setItem("sonGameSound", JSON.stringify({ on, vol })); } catch (e) {} }
     return {
@@ -552,34 +804,65 @@
         if (kind === "coin") { tone(t, 988, .12, "square", .09, 5000, master); tone(t + .09, 1319, .25, "square", .09, 5000, master); }
         else if (kind === "work") { tone(t, 523 + Math.random() * 120, .09, "triangle", .12, 4000, master); }
         else if (kind === "refund") { tone(t, 440, .12, "triangle", .12, 4000, master); tone(t + .1, 330, .22, "triangle", .12, 4000, master); }
+        else if (kind === "level") { [523, 659, 784, 1047, 1319].forEach((f, k) => tone(t + k * .09, f, .32, "square", .07, 5000, master)); }
+        else if (kind === "error") { tone(t, 196, .18, "square", .06, 1200, master); }
+        else if (kind === "open") { tone(t, 784, .07, "triangle", .08, 5000, master); tone(t + .05, 1175, .1, "triangle", .07, 5000, master); }
         else { tone(t, 660, .06, "triangle", .08, 4000, master); }
       }
     };
   })();
 
-  // ===== 화면 =====
-  function say(t) { $("msg").textContent = t; }
-  function popMoney(diff) {
-    const el = $("money"); el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
-    if (diff) {
-      const f = document.createElement("span");
-      f.className = "float " + (diff > 0 ? "plus" : "minus");
-      f.textContent = (diff > 0 ? "+" : "") + won(diff);
-      $("moneyBox").appendChild(f); setTimeout(() => f.remove(), 1000);
-    }
+  // ===== v7: 레벨 (요리를 만들 때마다 경험치 +1. 돈 규칙은 그대로) =====
+  const META_KEY = "sonGameMeta_v7";
+  let meta = (() => { try { const m = JSON.parse(localStorage.getItem(META_KEY)); if (m && typeof m.xp === "number") return { xp: m.xp, tut: !!m.tut }; } catch (e) {} return { xp: 0, tut: false }; })();
+  const saveMeta = () => { try { localStorage.setItem(META_KEY, JSON.stringify(meta)); } catch (e) {} };
+  const TITLES = ["견습 요리사", "초보 요리사", "요리사", "숙련 요리사", "수석 요리사", "셰프", "인기 셰프", "스타 셰프", "마스터 셰프", "전설의 셰프"];
+  function levelInfo(xp) {
+    let L = 1, need = 5, x = xp;
+    while (x >= need) { x -= need; L++; need = 5 + (L - 1) * 3; }
+    return { L, cur: x, need, title: TITLES[Math.min(L - 1, TITLES.length - 1)] };
   }
 
-
-  // ----- 모션 그래픽: 튀어 오르는 음식 · 날아가는 동전 (움직임 줄이기 설정이면 생략) -----
+  // ===== 공통 도구 =====
   const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const cur = () => biz(state.selected) || BUSINESSES[0];
+  const priceRange = b => { const ps = b.menu.map(m => m.p); return `${Math.min(...ps)}~${Math.max(...ps)}원`; };
+  const em = (m, i) => `<span class="em" style="--d:${(i * .35).toFixed(2)}s">${m.e}</span>`;
+  const act = el => { if (!el) return; el.classList.remove("act"); void el.offsetWidth; el.classList.add("act"); };
+  function hint(t) { $("hint").textContent = t; }
+  function toast(html, kind) {
+    const box = $("toasts"), t = document.createElement("div");
+    t.className = "toast " + (kind || "info"); t.innerHTML = html; box.appendChild(t);
+    while (box.children.length > 3) box.firstElementChild.remove();
+    setTimeout(() => { t.classList.add("out"); setTimeout(() => t.remove(), 300); }, 1900);
+  }
+
+  // 돈 숫자가 촤르륵 올라가게
+  let shownMoney = state.money, moneyRAF = 0;
+  function showMoney(animate) {
+    const to = state.money, els = document.querySelectorAll("[data-money]");
+    cancelAnimationFrame(moneyRAF);
+    if (reduce || !animate) { shownMoney = to; els.forEach(e => e.textContent = won(to)); return; }
+    const from = shownMoney, t0 = performance.now(), dur = 650;
+    const step = now => {
+      const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+      shownMoney = Math.round(from + (to - from) * e); els.forEach(x => x.textContent = won(shownMoney));
+      if (p < 1) moneyRAF = requestAnimationFrame(step);
+    };
+    moneyRAF = requestAnimationFrame(step);
+  }
+  function bumpMoney() { const mb = $("moneyBox"); mb.classList.remove("bump"); void mb.offsetWidth; mb.classList.add("bump"); }
+
+  // ----- 효과: 튀어 오르는 그림 · 날아가는 그림 · 색종이 -----
   const fxLayer = document.createElement("div"); fxLayer.id = "fx"; document.body.appendChild(fxLayer);
   const centerOf = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
   const place = (c, dx, dy, s, r) => `translate(${c.x + dx}px, ${c.y + dy}px) translate(-50%, -50%) scale(${s}) rotate(${r}deg)`;
-  function burst(fromEl, html, n) {                 // 위로 튀었다가 떨어지는 그림들
+  function spawn(html, cls) { const p = document.createElement("span"); p.className = "fxp " + (cls || ""); p.innerHTML = html; fxLayer.appendChild(p); return p; }
+  function burst(fromEl, html, n) {
     if (reduce || !fromEl) return;
     const c = centerOf(fromEl);
     for (let i = 0; i < n; i++) {
-      const p = document.createElement("span"); p.className = "fxp"; p.innerHTML = html; fxLayer.appendChild(p);
+      const p = spawn(html);
       const ang = -Math.PI / 2 + (Math.random() - .5) * Math.PI * 1.1, dist = 60 + Math.random() * 80;
       const dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist, rot = (Math.random() - .5) * 360;
       p.animate([
@@ -589,156 +872,321 @@
       ], { duration: 900 + Math.random() * 400, delay: i * 35, easing: "cubic-bezier(.2,.7,.3,1)", fill: "both" }).onfinish = () => p.remove();
     }
   }
-  function flyCoins(fromEl, toEl, n) {              // 동전이 곡선을 그리며 날아간다
-    if (reduce || !fromEl || !toEl) return;
+  function fly(fromEl, toEl, html, n, onArrive) {
+    if (reduce || !fromEl || !toEl) { if (onArrive) onArrive(); return; }
     const a = centerOf(fromEl), z = centerOf(toEl);
     for (let i = 0; i < n; i++) {
-      const p = document.createElement("span"); p.className = "fxp"; p.innerHTML = `<span class="coin">${COIN}</span>`; fxLayer.appendChild(p);
-      const mx = (a.x + z.x) / 2 + (Math.random() - .5) * 120, my = Math.min(a.y, z.y) - 50 - Math.random() * 60;
+      const p = spawn(html);
+      const mx = (a.x + z.x) / 2 + (Math.random() - .5) * 140, my = Math.min(a.y, z.y) - 60 - Math.random() * 70;
       const an = p.animate([
         { transform: place(a, 0, 0, .5, 0), opacity: 0 },
-        { transform: place({ x: mx, y: my }, 0, 0, 1.1, 200), opacity: 1, offset: .45 },
-        { transform: place(z, 0, 0, .6, 420), opacity: .2 }
-      ], { duration: 750 + Math.random() * 250, delay: i * 60, easing: "ease-in-out", fill: "both" });
+        { transform: place({ x: mx, y: my }, 0, 0, 1.15, 200), opacity: 1, offset: .45 },
+        { transform: place(z, 0, 0, .6, 400), opacity: .3 }
+      ], { duration: 720 + Math.random() * 240, delay: i * 55, easing: "ease-in-out", fill: "both" });
       an.onfinish = () => p.remove();
-      if (i === n - 1) an.addEventListener("finish", () => { const mb = $("moneyBox"); if (mb) mb.animate([{ transform: "scale(1)" }, { transform: "scale(1.12)" }, { transform: "scale(1)" }], 260); });
+      if (i === n - 1 && onArrive) an.addEventListener("finish", onArrive);
     }
   }
-  const act = el => { if (!el) return; el.classList.remove("act"); void el.offsetWidth; el.classList.add("act"); };
-  const em = (m, i) => `<span class="em" style="--d:${(i * .35).toFixed(2)}s">${m.e}</span>`;
+  function floatText(el, text, color) {
+    if (reduce || !el) return;
+    const c = centerOf(el), p = spawn(`<span class="otl" style="color:${color || "#fff"}">${text}</span>`, "plus");
+    p.animate([{ transform: place(c, 0, -10, .6, 0), opacity: 0 }, { transform: place(c, 0, -34, 1.2, 0), opacity: 1, offset: .3 }, { transform: place(c, 0, -70, 1, 0), opacity: 0 }],
+      { duration: 900, easing: "ease-out", fill: "both" }).onfinish = () => p.remove();
+  }
+  function confetti(n) {
+    if (reduce) return;
+    const colors = ["#ffcf2e", "#3fd06b", "#ff5f6d", "#5cc3ff", "#8a63ff", "#fff"];
+    for (let i = 0; i < n; i++) {
+      const p = spawn("", "conf"); p.style.background = colors[i % colors.length];
+      const x = Math.random() * innerWidth, dx = (Math.random() - .5) * 200, rot = Math.random() * 720;
+      p.animate([{ transform: `translate(${x}px, -30px) rotate(0)`, opacity: 1 }, { transform: `translate(${x + dx}px, ${innerHeight + 40}px) rotate(${rot}deg)`, opacity: 1 }],
+        { duration: 1600 + Math.random() * 1400, delay: Math.random() * 400, easing: "cubic-bezier(.3,.2,.6,1)", fill: "both" }).onfinish = () => p.remove();
+    }
+  }
 
-  // 처음 화면의 직업 아이콘 줄 · 동전 · 배경에 떠오르는 음식
-  function buildDecor() {
+  // ----- 팝업 열기·닫기 (Esc, 바깥 누르기, ✕) -----
+  const stack = [];
+  function openModal(id) {
+    const m = $(id); if (!m.classList.contains("hidden")) return;
+    m._ret = document.activeElement; m.classList.remove("hidden"); stack.push(m); Music.sfx("open");
+    const f = m.querySelector("[data-first]") || m.querySelector(".pop button:not(:disabled)") || m.querySelector("button"); if (f) f.focus();
+  }
+  function closeModal(id) {
+    const m = $(id); if (m.classList.contains("hidden")) return;
+    m.classList.add("hidden"); const k = stack.indexOf(m); if (k >= 0) stack.splice(k, 1);
+    if (m._ret && m._ret.focus && document.body.contains(m._ret)) m._ret.focus();
+  }
+  const dismiss = m => { if (m._onDismiss) m._onDismiss(); else closeModal(m.id); };
+  document.querySelectorAll(".modal").forEach(m => {
+    m.addEventListener("click", e => { if (e.target === m) dismiss(m); });
+    m.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => dismiss(m)));
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    if (!$("coach").classList.contains("hidden")) { endCoach(); return; }
+    if (stack.length) dismiss(stack[stack.length - 1]);
+  });
+  function ask(title, text, yesLabel, danger) {
+    return new Promise(res => {
+      const m = $("askModal");
+      $("askTitle").textContent = title; $("askText").textContent = text;
+      $("askYes").className = "btn " + (danger ? "btn-red" : "btn-green"); $("askYes").innerHTML = `<span class="otl">${yesLabel}</span>`;
+      const done = v => { m._onDismiss = null; closeModal("askModal"); res(v); };
+      m._onDismiss = () => done(false);
+      $("askYes").onclick = () => done(true); $("askNo").onclick = () => done(false);
+      openModal("askModal"); $("askNo").focus();
+    });
+  }
+
+  // ===== 화면 전환 =====
+  function show(name) {
+    ["splash", "lobby", "game"].forEach(s => $(s).classList.toggle("hidden", s !== name));
+    window.scrollTo(0, 0);
+  }
+
+  // ===== 그리기 =====
+  function renderLevel() {
+    const li = levelInfo(meta.xp);
+    document.querySelectorAll("[data-lvl]").forEach(e => {
+      e.querySelector(".lv-num").textContent = "Lv." + li.L;
+      e.querySelector(".lv-title").textContent = li.title;
+      e.querySelector(".lv-fill").style.width = (li.cur / li.need * 100) + "%";
+      e.querySelector(".lv-xp").textContent = `${li.cur} / ${li.need}`;
+    });
+  }
+  function buildShop() {
+    $("shopList").innerHTML = "";
+    BUSINESSES.forEach((b, i) => {
+      const t = document.createElement("button");
+      t.className = "shop-tile"; t.dataset.id = b.id; t.style.setProperty("--i", i); t.setAttribute("role", "option");
+      t.innerHTML = `<span class="ic-wrap">${ICONS[b.id]}</span><span class="st-txt"><span class="st-no">NO.${String(b.id).padStart(2, "0")}</span>` +
+        `<span class="st-name">${b.name}</span><span class="st-sub">${b.menu.map(m => m.e).join(" ")} · ${priceRange(b)}</span></span><span class="st-badge"></span>`;
+      t.addEventListener("click", () => selectBiz(b.id));
+      $("shopList").appendChild(t);
+    });
+  }
+  function renderShop() {
+    $("shopList").querySelectorAll(".shop-tile").forEach(t => {
+      const b = biz(Number(t.dataset.id)), n = total(b), on = state.selected === b.id;
+      t.classList.toggle("on", on); t.setAttribute("aria-selected", on);
+      t.querySelector(".st-badge").textContent = n > 0 ? n : "";
+      t.setAttribute("aria-label", `${b.name}${n > 0 ? `, 만든 요리 ${n}개` : ""}`);
+    });
+  }
+  function renderStage() {
+    const b = cur(), mi = menuIdx(b), n = total(b);
+    $("stageTitle").textContent = b.name;
+    const si = $("stageIcon");
+    if (si.dataset.b !== String(b.id)) { si.dataset.b = b.id; si.innerHTML = ICONS[b.id]; }
+    $("kstat").textContent = n > 0 ? `만든 요리 ${n}개` : "아직 만든 요리 없음";
+    // 진열대: 만든 요리를 그림으로 (최대 18개)
+    const dishes = []; b.menu.forEach((m, i) => { for (let k = 0; k < have(b, i); k++) dishes.push(m.e); });
+    const shelf = $("shelf"), want = dishes.slice(0, 18);
+    if (shelf.children.length !== want.length || shelf.dataset.b !== String(b.id)) {
+      const old = shelf.dataset.b === String(b.id) ? shelf.children.length : 0;
+      shelf.dataset.b = b.id;
+      shelf.innerHTML = want.map((e, k) => `<span style="animation-delay:${k < old ? -1 : 0}s">${e}</span>`).join("");
+    }
+    // 메뉴 카드
+    const mc = $("menuCards"); mc.innerHTML = "";
+    b.menu.forEach((m, i) => {
+      const h = have(b, i), c = document.createElement("button");
+      c.className = "menu-card" + (i === mi ? " on" : ""); c.setAttribute("role", "radio"); c.setAttribute("aria-checked", i === mi);
+      c.innerHTML = `<span class="mc-have${h > 0 ? " has" : ""}">${h > 0 ? h + m.u : "0"}</span><span class="mc-emoji">${em(m, i)}</span>` +
+        `<span class="mc-name">${m.n}</span><span class="mc-price"><span class="coin">${COIN}</span>${m.p}원</span>`;
+      c.setAttribute("aria-label", `${m.n}, ${m.p}원, 만든 것 ${h}${m.u}`);
+      c.addEventListener("click", () => selectMenu(i));
+      mc.appendChild(c);
+    });
+    $("sellBadge").textContent = n > 0 ? n : "";
+    $("sellSub").textContent = n > 0 ? `${n}개 팔 수 있어요` : "만든 요리 팔기";
+    const l = state.last[b.id];
+    $("refundBtn").disabled = !l;
+    $("refundSub").textContent = l ? `-${won(l.gain)}원 되돌리기` : "방금 판 것";
+  }
+  function renderAll(animateMoney) { showMoney(animateMoney); renderLevel(); renderShop(); renderStage(); }
+
+  // ===== 게임 동작 (규칙은 v6와 같음) =====
+  function selectBiz(id) {
+    if (state.selected === id) { act($("stageIcon")); return; }
+    state.selected = id; save(); Music.play(id); Music.sfx("click"); renderAll(false); act($("stageIcon"));
+    const b = cur(); hint(`「${b.name}」! 메뉴를 고르고 「요리하기」를 눌러요.`);
+  }
+  function selectMenu(i) {
+    const b = cur(); state.menuSel[b.id] = i; save(); Music.sfx("click"); renderStage();
+    hint(`만들 메뉴: ${b.menu[i].e} ${b.menu[i].n} — 이제 「요리하기」!`);
+    const c = $("menuCards").children[i]; if (c) c.focus();
+  }
+  function cook() {
+    const b = cur(), i = menuIdx(b), m = b.menu[i], k = skey(b, i);
+    const before = levelInfo(meta.xp).L;
+    state.stock[k] = have(b, i) + 1; save(); meta.xp++; saveMeta();
+    Music.sfx("work"); renderAll(false);
+    act($("stageIcon")); $("stageIcon").classList.remove("act"); void $("stageIcon").offsetWidth; $("stageIcon").classList.add("act");
+    const card = $("menuCards").children[i];
+    fly($("stageIcon"), card, m.e, 1);
+    burst($("cookBtn"), m.e, 4);
+    const lb = document.querySelector("#game [data-lvl] .lv-bar");
+    floatText(lb && lb.offsetWidth ? lb : document.querySelector("#game [data-lvl] .lv-ava"), "+1", "#d9c8ff");
+    hint(`${m.e} ${m.n} 1${m.u} 완성! (만든 것 ${state.stock[k]}${m.u}) — 「판매」로 팔아 봐요.`);
+    const after = levelInfo(meta.xp).L;
+    if (after > before) setTimeout(() => levelUp(after), 450);
+  }
+  function levelUp(L) {
+    const li = levelInfo(meta.xp);
+    $("lvlBig").textContent = `레벨 ${L}!`;
+    $("lvlText").textContent = `이제 「${li.title}」 등급이에요! 계속 요리해서 다음 레벨에 도전해요.`;
+    openModal("lvlModal"); Music.sfx("level"); confetti(60);
+  }
+
+  function renderSell() {
+    const b = cur();
+    $("sellHead").innerHTML = `<span class="ic-wrap sm">${ICONS[b.id]}</span><span>${b.name}</span>`;
+    $("sellRows").innerHTML = "";
+    b.menu.forEach((m, i) => {
+      const n = have(b, i), row = document.createElement("div"), dis = n < 1 ? "disabled" : "";
+      row.className = "srow";
+      row.innerHTML = `<span class="sr-emoji">${em(m, i)}</span><span class="sr-txt"><b>${m.n}</b><small>${m.p}원 / 1${m.u} · 가진 것 ${n}${m.u}</small></span>` +
+        `<button class="btn btn-green btn-xs" data-one="${i}" ${dis}><span class="otl">1${m.u}</span></button>` +
+        `<button class="btn btn-yellow btn-xs" data-all="${i}" ${dis}><span class="otl">모두${n > 0 ? ` +${won(n * m.p)}` : ""}</span></button>`;
+      $("sellRows").appendChild(row);
+    });
+  }
+  function openSell() {
+    const b = cur();
+    if (total(b) === 0) { toast("팔 요리가 없어요. 먼저 「요리하기」!", "warn"); Music.sfx("error"); $("cookBtn").classList.remove("shake"); void $("cookBtn").offsetWidth; $("cookBtn").classList.add("shake"); return; }
+    renderSell(); $("sellMsg").textContent = "팔고 싶은 메뉴의 버튼을 눌러요."; openModal("sellModal");
+  }
+  function sellItem(i, all, srcEl) {
+    const b = cur(), m = b.menu[i], k = skey(b, i), h = have(b, i);
+    if (h < 1) return;
+    const n = all ? h : 1, gain = n * m.p;
+    fly(srcEl, $("moneyBox"), `<span class="coin">${COIN}</span>`, Math.min(12, 3 + Math.ceil(n / 2)), () => { bumpMoney(); showMoney(true); });
+    state.money += gain; state.stock[k] = h - n; state.last[b.id] = { i, n, gain };
+    save(); renderShop(); renderStage(); renderSell(); Music.sfx("coin");
+    if (reduce) showMoney(false);
+    const t = `${m.e} ${m.n} ${n}${m.u} 판매! +${won(gain)}원`;
+    $("sellMsg").textContent = t + " 🎉"; toast(`<span class="coin">${COIN}</span> +${won(gain)}원`, "good");
+    hint(t + " — 방금 판 건 「환불」로 되돌릴 수 있어요.");
+    if (total(b) === 0) $("sellMsg").textContent = t + " — 다 팔았어요! 🎉";
+    const nb = $("sellRows").querySelector(`[data-${all ? "all" : "one"}="${i}"]:not(:disabled)`) || $("sellModal").querySelector(".xbtn"); nb.focus();
+  }
+  $("sellRows").addEventListener("click", e => {
+    const t = e.target.closest("button"); if (!t) return;
+    if (t.dataset.one !== undefined) sellItem(Number(t.dataset.one), false, t);
+    else if (t.dataset.all !== undefined) sellItem(Number(t.dataset.all), true, t);
+  });
+  async function refund() {
+    const b = cur(), l = state.last[b.id];
+    if (!l) { toast("환불할 판매가 아직 없어요.", "warn"); Music.sfx("error"); return; }
+    const m = b.menu[l.i];
+    if (state.money < l.gain) { toast("돈이 모자라서 환불할 수 없어요.", "warn"); Music.sfx("error"); return; }
+    const ok = await ask("환불할까요?", `방금 판 「${m.n} ${l.n}${m.u}」를 되돌려요.\n${won(l.gain)}원을 돌려주고, 음식은 다시 돌아와요.`, "환불하기", true);
+    if (!ok) return;
+    fly($("moneyBox"), $("stageIcon"), `<span class="coin">${COIN}</span>`, Math.min(8, 3 + Math.ceil(l.n / 2)));
+    state.money -= l.gain; state.stock[skey(b, l.i)] = have(b, l.i) + l.n; delete state.last[b.id];
+    save(); renderAll(true); bumpMoney(); Music.sfx("refund");
+    toast(`↩ ${m.n} ${l.n}${m.u} 환불 (-${won(l.gain)}원)`, "info");
+    hint(`${m.n} ${l.n}${m.u} 환불 완료. 음식이 다시 돌아왔어요.`);
+  }
+  async function resetAll() {
+    const ok = await ask("처음부터 다시?", "모은 돈, 만든 요리, 레벨이 모두 지워지고\n100원부터 다시 시작해요.", "다시 시작", true);
+    if (!ok) return;
+    state = freshState(); save(); meta.xp = 0; saveMeta(); renderAll(false);
+    closeModal("setModal"); toast("100원부터 새로 시작해요!", "info");
+  }
+
+  // ===== 처음 안내 =====
+  const COACH = [
+    { sel: "#shopList", text: "① 여기서 요리 가게를 골라요. 가게 11곳, 가게마다 음악이 달라요!" },
+    { sel: "#menuCards", text: "② 만들 메뉴를 골라요. 비싼 메뉴일수록 돈을 많이 벌어요." },
+    { sel: "#cookBtn", text: "③ 「요리하기」를 누르면 1인분이 공짜로 만들어져요. 만들 때마다 경험치가 올라요!" },
+    { sel: "#sellBtn", text: "④ 「판매」로 팔면 돈을 벌어요. 방금 판 건 「환불」로 되돌릴 수 있어요. 그럼 시작!" }
+  ];
+  let coachI = 0;
+  function startCoach() { if ($("game").classList.contains("hidden")) return; coachI = 0; $("coach").classList.remove("hidden"); coachShow(); }
+  function coachShow() {
+    const s = COACH[coachI], el = document.querySelector(s.sel);
+    el.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+    $("coachText").textContent = s.text; $("coachStep").textContent = `${coachI + 1} / ${COACH.length}`;
+    $("coachNext").innerHTML = `<span class="otl">${coachI === COACH.length - 1 ? "시작!" : "다음"}</span>`;
+    setTimeout(coachPlace, reduce ? 0 : 380); coachPlace(); $("coachNext").focus();
+  }
+  function coachPlace() {
+    if ($("coach").classList.contains("hidden")) return;
+    const el = document.querySelector(COACH[coachI].sel), r = el.getBoundingClientRect(), pad = 8, hole = $("coachHole");
+    Object.assign(hole.style, { left: r.left - pad + "px", top: r.top - pad + "px", width: r.width + pad * 2 + "px", height: r.height + pad * 2 + "px" });
+    const b = $("coachBubble"), bw = Math.min(360, innerWidth - 24); b.style.width = bw + "px";
+    b.style.left = Math.min(Math.max(12, r.left + r.width / 2 - bw / 2), innerWidth - bw - 12) + "px";
+    // 말풍선 자리: 아래 → 위 → 오른쪽 → 왼쪽 → 화면 아래쪽 (가리키는 곳을 덮지 않게)
+    const bh = b.offsetHeight, gap = pad + 14, clampTop = t => Math.min(Math.max(10, t), innerHeight - bh - 10);
+    let left = parseFloat(b.style.left), top;
+    if (r.bottom + gap + bh < innerHeight - 10) top = r.bottom + gap;
+    else if (r.top - gap - bh > 10) top = r.top - gap - bh;
+    else if (r.right + gap + bw < innerWidth - 10) { left = r.right + gap; top = clampTop(r.top + 20); }
+    else if (r.left - gap - bw > 10) { left = r.left - gap - bw; top = clampTop(r.top + 20); }
+    else top = innerHeight - bh - 14;
+    b.style.left = left + "px"; b.style.top = top + "px";
+  }
+  function endCoach() { $("coach").classList.add("hidden"); meta.tut = true; saveMeta(); hint("가게를 고르고, 메뉴를 고른 뒤 「요리하기」!"); $("cookBtn").focus(); }
+  $("coachNext").addEventListener("click", () => { Music.sfx("click"); if (++coachI >= COACH.length) endCoach(); else coachShow(); });
+  $("coachSkip").addEventListener("click", endCoach);
+  addEventListener("resize", coachPlace); addEventListener("scroll", coachPlace, { passive: true });
+
+  // ===== 버튼 연결 =====
+  $("cookBtn").addEventListener("click", cook);
+  $("sellBtn").addEventListener("click", openSell);
+  $("refundBtn").addEventListener("click", refund);
+  $("resetBtn").addEventListener("click", resetAll);
+  $("sndBtn").addEventListener("click", () => Music.setOn(!Music.isOn()));
+  $("sndToggle").addEventListener("click", () => Music.setOn(!Music.isOn()));
+  $("vol").addEventListener("input", e => Music.setVol(Number(e.target.value) / 100));
+  document.querySelectorAll("[data-act=settings]").forEach(b => b.addEventListener("click", () => { Music.label(); openModal("setModal"); }));
+  document.querySelectorAll("[data-act=help]").forEach(b => b.addEventListener("click", () => {
+    closeModal("setModal");
+    if ($("game").classList.contains("hidden")) enterGame(true); else startCoach();
+  }));
+  $("playBtn").addEventListener("click", () => enterGame(false));
+  $("homeBtn").addEventListener("click", () => { stack.slice().forEach(m => closeModal(m.id)); show("lobby"); renderAll(false); Music.play("lobby"); });
+  document.addEventListener("visibilitychange", () => { document.hidden ? Music.pause() : Music.resume(); });
+
+  function enterGame(withHelp) {
+    Music.sfx("click"); show("game");
+    if (!biz(state.selected)) state.selected = 1;
+    renderAll(false); Music.play(state.selected);
+    if (withHelp || !meta.tut) setTimeout(startCoach, reduce ? 0 : 550);
+  }
+
+  // ===== 시작: 로딩 화면 =====
+  function decorate() {
     document.querySelectorAll("[data-coin]").forEach(e => { e.innerHTML = COIN; });
+    document.querySelectorAll("[data-ui]").forEach(e => { const k = e.dataset.ui; if (UI[k]) e.innerHTML = UI[k]; });
     $("ticker").innerHTML = BUSINESSES.map((b, i) => `<div class="ic-wrap" style="--i:${i}">${ICONS[b.id]}</div>`).join("");
     if (reduce) return;
-    const foods = ["🍱", "🥩", "🍙", "🍢", "🥖", "🌮", "🍣", "☕", "🍜", "🍝", "🍲", "✨"];
+    const foods = ["🍱", "🥩", "🍙", "🍢", "🥖", "🌮", "🍣", "☕", "🍜", "🍕", "🍲", "⭐"];
     for (let i = 0; i < 14; i++) {
       const s = document.createElement("span"); s.className = "amb"; s.textContent = foods[i % foods.length];
-      s.style.left = (Math.random() * 96) + "%"; s.style.fontSize = (18 + Math.random() * 18) + "px";
+      s.style.left = (Math.random() * 96) + "%"; s.style.fontSize = (20 + Math.random() * 22) + "px";
       s.style.animationDuration = (16 + Math.random() * 14) + "s"; s.style.animationDelay = (-Math.random() * 28) + "s";
       document.body.appendChild(s);
     }
   }
-
-  // ----- 사업 카드는 한 번만 만들고, 이후엔 표시만 바꾼다 (그래야 아이콘 움직임이 끊기지 않는다) -----
-  function buildCards() {
-    $("bizList").innerHTML = "";
-    BUSINESSES.forEach((b, idx) => {
-      const card = document.createElement("div");
-      card.className = "biz"; card.tabIndex = 0; card.dataset.id = b.id; card.style.setProperty("--i", idx);
-      card.innerHTML = `<div class="ic-wrap">${ICONS[b.id]}</div><div class="biz-txt"><div class="num">NO.${String(b.id).padStart(2, "0")}</div><div class="name">${b.name}</div>` +
-        `<div class="info">메뉴: ${b.menu.map(m => m.n).join(" · ")}</div><div class="stock"></div></div>`;
-      const pick = () => {
-        state.selected = b.id; save(); Music.play(b.id); Music.sfx("click"); render();
-        act(card.querySelector(".ic-wrap")); act($("menuIcon"));
-        say(`「${b.name}」 사업을 골랐어요. 메뉴를 정하고 「작업」을 눌러 보세요. 돈은 안 들어요!`);
-      };
-      card.addEventListener("click", pick);
-      card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
-      $("bizList").appendChild(card);
-    });
+  function runSplash() {
+    const tips = ["가게마다 음악이 달라요!", "「요리하기」는 공짜예요. 많이 만들어서 팔아 봐요!", "방금 판 건 「환불」로 되돌릴 수 있어요.", "요리를 만들수록 레벨이 올라요!", "비싼 메뉴를 팔면 돈이 더 빨리 모여요."];
+    $("tip").textContent = "TIP · " + tips[Math.floor(Math.random() * tips.length)];
+    const dur = reduce ? 1 : 1300, t0 = performance.now();
+    const step = now => {
+      const p = Math.min(1, (now - t0) / dur); $("loadFill").style.width = (p * 100) + "%";
+      if (p < 1) requestAnimationFrame(step); else { $("tapStart").hidden = false; $("tapStart").focus(); }
+    };
+    requestAnimationFrame(step);
   }
-  function render() {
-    $("startMoney").textContent = won(state.money);
-    $("money").textContent = won(state.money);
-    $("bizList").querySelectorAll(".biz").forEach(card => {
-      const b = biz(Number(card.dataset.id)), n = total(b);
-      card.classList.toggle("has", n > 0); card.classList.toggle("selected", state.selected === b.id);
-      card.querySelector(".stock").textContent = n > 0 ? `만들어 둔 요리 ${n}개` : "";
-    });
-    renderMenu();
-  }
-  function renderMenu() {
-    const b = biz(state.selected), mi = menuIdx(b), mp = $("menuPanel");
-    if (!mp.firstChild) mp.innerHTML = `<div class="mhead"><div class="ic-wrap big" id="menuIcon"></div><h3 id="menuTitle"></h3></div><div class="chips" id="chips"></div>`;
-    if (mp.dataset.b !== String(b.id)) { mp.dataset.b = b.id; $("menuIcon").innerHTML = ICONS[b.id]; }
-    $("menuTitle").textContent = `${b.name} — 만들 메뉴를 고르세요`;
-    const chips = $("chips"); chips.innerHTML = "";
-    b.menu.forEach((m, i) => {
-      const c = document.createElement("button");
-      c.className = "chip" + (i === mi ? " on" : "");
-      c.innerHTML = `${em(m, i)} ${m.n}<small>${m.p}원 · 만든 것 ${have(b, i)}${m.u}</small>`;
-      c.addEventListener("click", () => { state.menuSel[b.id] = i; save(); Music.sfx("click"); renderMenu(); say(`만들 메뉴: 「${m.n}」 — 이제 「작업」을 눌러요.`); });
-      chips.appendChild(c);
-    });
-  }
-
-  // 작업: 돈 없이 바로 만든다
-  $("workBtn").addEventListener("click", () => {
-    const b = biz(state.selected), i = menuIdx(b), m = b.menu[i], k = skey(b, i);
-    state.stock[k] = have(b, i) + 1; save(); Music.sfx("work"); render();
-    act(document.querySelector(".biz.selected .ic-wrap")); act($("menuIcon")); burst($("workBtn"), m.e, 7);
-    say(`${m.e} 작업 완료! ${m.n} 1${m.u} 완성! (만든 것: ${state.stock[k]}${m.u})`);
+  $("splash").addEventListener("click", () => {
+    if ($("tapStart").hidden) return;
+    Music.play("lobby"); Music.sfx("open"); show("lobby"); $("playBtn").focus();
   });
 
-  // 판매: 창이 열리고 메뉴를 골라 판다
-  function renderSell() {
-    const b = biz(state.selected);
-    $("sellTitle").innerHTML = `<span class="ic-wrap sm">${ICONS[b.id]}</span><span>${b.name} — 판매할 메뉴를 고르세요</span>`;
-    $("sellRows").innerHTML = "";
-    b.menu.forEach((m, i) => {
-      const n = have(b, i), row = document.createElement("div");
-      row.className = "row";
-      row.innerHTML = `<div><div class="nm">${em(m, i)} ${m.n}</div><div class="sub">${m.p}원 / 1${m.u} · 만들어 둔 것 ${n}${m.u}</div></div>` +
-        `<div class="btns"><button data-one="${i}" ${n < 1 ? "disabled" : ""}>1${m.u} 팔기</button><button class="all" data-all="${i}" ${n < 1 ? "disabled" : ""}>모두 팔기</button></div>`;
-      $("sellRows").appendChild(row);
-    });
-  }
-  function openSell() { $("sellMsg").textContent = "팔고 싶은 메뉴의 버튼을 눌러요."; renderSell(); $("sellModal").classList.remove("hidden"); $("sellClose").focus(); }
-  function closeSell() { $("sellModal").classList.add("hidden"); $("sellBtn").focus(); }
-  function sellItem(i, all, srcEl) {
-    const b = biz(state.selected), m = b.menu[i], k = skey(b, i), h = have(b, i);
-    if (h < 1) { $("sellMsg").textContent = `「${m.n}」은 아직 만든 게 없어요. 먼저 「작업」으로 만들어요.`; return; }
-    const n = all ? h : 1, gain = n * m.p;
-    flyCoins(srcEl, $("moneyBox"), Math.min(12, 3 + Math.ceil(n / 2)));
-    state.money += gain; state.stock[k] = h - n; state.last[b.id] = { i, n, gain };
-    save(); render(); renderSell(); popMoney(gain); Music.sfx("coin");
-    const t = `${m.n} ${n}${m.u} 판매 완료! +${gain}원 🎉`;
-    $("sellMsg").textContent = t; say(t);
-  }
-  $("sellBtn").addEventListener("click", openSell);
-  $("sellClose").addEventListener("click", closeSell);
-  $("sellModal").addEventListener("click", e => { if (e.target === $("sellModal")) closeSell(); });
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("sellModal").classList.contains("hidden")) closeSell(); });
-  $("sellRows").addEventListener("click", e => {
-    const t = e.target;
-    if (t.dataset.one !== undefined) sellItem(Number(t.dataset.one), false, t);
-    else if (t.dataset.all !== undefined) sellItem(Number(t.dataset.all), true, t);
-  });
-
-  // 환불: 방금 판 것을 손님에게 돌려준다 (돈을 돌려주고 음식은 다시 돌아온다)
-  $("refundBtn").addEventListener("click", () => {
-    const b = biz(state.selected), l = state.last[b.id];
-    if (!l) { say(`「${b.name}」에서 환불할 판매가 아직 없어요. 먼저 「판매」를 해 보세요.`); return; }
-    const m = b.menu[l.i];
-    if (state.money < l.gain) { say("돈이 모자라서 환불할 수 없어요."); return; }
-    if (!confirm(`방금 판 「${m.n} ${l.n}${m.u}」 판매를 환불할까요?\n(${l.gain}원을 돌려주고, 음식은 다시 돌아와요)`)) return;
-    flyCoins($("moneyBox"), document.querySelector(".biz.selected"), Math.min(8, 3 + Math.ceil(l.n / 2)));
-    state.money -= l.gain; state.stock[skey(b, l.i)] = have(b, l.i) + l.n; delete state.last[b.id];
-    save(); render(); popMoney(-l.gain); Music.sfx("refund");
-    say(`${m.n} ${l.n}${m.u} 환불 완료. ${l.gain}원을 돌려주고 음식이 다시 돌아왔어요.`);
-  });
-
-  // 시작 · 소리
-  $("playBtn").addEventListener("click", () => {
-    $("startBoard").classList.add("hidden"); $("gameBoard").classList.remove("hidden");
-    if (!biz(state.selected)) state.selected = 1;
-    render(); Music.play(state.selected);
-  });
-  $("backBtn").addEventListener("click", () => {
-    closeSell();
-    $("gameBoard").classList.add("hidden"); $("startBoard").classList.remove("hidden"); render(); Music.play("lobby");
-  });
-  $("resetBtn").addEventListener("click", () => {
-    if (!confirm("모은 돈과 만들어 둔 음식이 모두 지워지고 100원부터 다시 시작해요. 괜찮아요?")) return;
-    state = freshState(); save(); render();
-  });
-  $("soundBtn").addEventListener("click", () => Music.setOn(!Music.isOn()));
-  $("vol").addEventListener("input", e => Music.setVol(Number(e.target.value) / 100));
-  document.addEventListener("visibilitychange", () => { document.hidden ? Music.pause() : Music.resume(); });
-
-  buildDecor(); buildCards(); render(); Music.label();
+  decorate(); buildShop(); renderAll(false); Music.label(); runSplash();
 </script>
 </body>
 </html>
