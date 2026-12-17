@@ -1,8 +1,0 @@
-.env
-.env.*
-!.env.example
-*.key
-server.pid
-server.log
-node_modules
-.vercel
