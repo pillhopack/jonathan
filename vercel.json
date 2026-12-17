@@ -1,0 +1,6 @@
+{
+  "outputDirectory": "public",
+  "functions": {
+    "api/outfit-info.js": { "maxDuration": 30 }
+  }
+}

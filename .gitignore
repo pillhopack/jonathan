@@ -1,0 +1,12 @@
+# 비밀 정보 (API 키 등) - 절대 저장하지 않음 (이 폴더만 따로 GitHub에 올려도 지켜지도록 이 폴더에도 둔다)
+.env
+.env.*
+!.env.example
+*.key
+
+# 켜 둔 서버가 만드는 파일, 임시 파일
+server.pid
+server.log
+node_modules/
+.vercel/
+
