@@ -3,20 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>머니 커맨더</title>
+<title>요리 커맨더</title>
 <style>
-  /* 디자인 방향: 어두운 금속 + 초록 에너지 빛 + 금색 테두리 + 각진 모서리 (직접 만든 모양, 외부 그림·로고·글꼴 없음) */
+  /* 디자인 방향: 어두운 금속 + 초록 에너지 빛 + 금색 테두리 + 각진 모서리 (직접 만든 모양, 외부 그림·로고·글꼴·음원 없음) */
   :root {
-    --bg: #04070a;
-    --panel: #0c1612;
-    --panel-2: #10201a;
-    --green: #2dff9a;
-    --green-dim: #1b8a58;
-    --gold: #d9b45a;
-    --gold-dim: #8a6f2e;
-    --text: #e6f1ea;
-    --muted: #8fa89a;
-    --red: #ff5c6c;
+    --bg: #04070a; --panel: #0c1612; --panel-2: #10201a;
+    --green: #2dff9a; --green-dim: #1b8a58; --gold: #d9b45a; --gold-dim: #8a6f2e;
+    --text: #e6f1ea; --muted: #8fa89a; --red: #ff5c6c;
   }
   * { box-sizing: border-box; }
   body {
@@ -31,21 +24,19 @@
   }
   .hidden { display: none !important; }
   button { font-family: inherit; cursor: pointer; }
-  button:focus-visible, .biz:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+  button:focus-visible, .biz:focus-visible, input:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
 
-  /* 게임판 틀: 겉은 금색 테두리, 안은 어두운 패널, 모서리를 깎은 모양 */
-  .board {
-    --cut: 22px;
-    width: 100%; max-width: 940px; padding: 2px;
+  .board, .modal-box {
+    --cut: 22px; padding: 2px;
     background: linear-gradient(135deg, var(--gold), var(--gold-dim) 40%, var(--green-dim) 100%);
     clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
-    filter: drop-shadow(0 0 24px rgba(45,255,154,.25));
   }
-  .board-in {
-    padding: 24px;
-    background: linear-gradient(180deg, var(--panel-2), var(--panel));
+  .board { width: 100%; max-width: 940px; filter: drop-shadow(0 0 24px rgba(45,255,154,.25)); }
+  .board-in, .modal-in {
+    padding: 24px; background: linear-gradient(180deg, var(--panel-2), var(--panel));
     clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
   }
+  .board-in, .modal-in { --cut: 22px; }
 
   /* 첫 게임판 */
   #startBoard .board-in { min-height: 460px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; }
@@ -60,7 +51,7 @@
     border: 1px solid var(--gold-dim); background: rgba(0,0,0,.35); padding: 8px 22px;
     clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
   }
-  .readout b { color: #fff3cf; text-shadow: 0 0 10px rgba(217,180,90,.7); }
+  .readout b, .money b { color: #fff3cf; text-shadow: 0 0 10px rgba(217,180,90,.7); }
   .play-btn {
     margin-top: 10px; font-size: 38px; font-weight: 800; letter-spacing: .2em; padding: 18px 76px 18px 84px;
     color: #03140c; border: none; background: linear-gradient(180deg, #7dffbf, var(--green) 60%, #12b872);
@@ -72,36 +63,38 @@
   @keyframes glow { 0%,100% { filter: drop-shadow(0 0 6px rgba(45,255,154,.5)); } 50% { filter: drop-shadow(0 0 20px rgba(45,255,154,.95)); } }
   .reset { background: none; border: none; color: var(--muted); text-decoration: underline; font-size: 13px; margin-top: 14px; }
   .reset:hover { color: var(--text); }
+  .sound-note { font-size: 12px; color: var(--muted); max-width: 420px; }
 
   /* 두 번째 게임판 */
-  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
   .top h2 { margin: 0; font-size: 20px; letter-spacing: .08em; color: var(--gold); }
-  .back { color: var(--text); border: 1px solid var(--green-dim); background: rgba(45,255,154,.07); padding: 8px 14px; font-size: 14px;
+  .back, .sound-btn { color: var(--text); border: 1px solid var(--green-dim); background: rgba(45,255,154,.07); padding: 8px 14px; font-size: 14px;
     clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
-  .back:hover { background: rgba(45,255,154,.18); }
+  .back:hover, .sound-btn:hover { background: rgba(45,255,154,.18); }
   .money { position: relative; font-family: Consolas, "Courier New", monospace; font-size: 22px; color: var(--gold);
     border: 1px solid var(--gold); background: rgba(0,0,0,.4); padding: 6px 20px;
     clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
-  .money b { color: #fff3cf; text-shadow: 0 0 10px rgba(217,180,90,.7); }
+  .musicbar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; font-size: 13px; color: var(--muted); }
+  .musicbar label { display: flex; align-items: center; gap: 8px; }
+  .musicbar input[type=range] { width: 110px; accent-color: var(--green); }
+  #nowPlaying { color: var(--green); }
+
   .layout { display: grid; grid-template-columns: 1fr 190px; gap: 18px; }
   .biz-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
   .biz {
-    position: relative; padding: 14px; min-height: 128px; display: flex; flex-direction: column; gap: 4px; cursor: pointer;
+    position: relative; padding: 14px; min-height: 112px; display: flex; flex-direction: column; gap: 4px; cursor: pointer;
     background: rgba(255,255,255,.03); border: 1px solid #25382f; color: var(--muted);
     clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
     transition: background .15s, border-color .15s, transform .15s;
   }
   .biz:hover { background: rgba(45,255,154,.07); transform: translateY(-2px); }
-  .biz.built { border-color: var(--gold-dim); color: var(--text); background: rgba(217,180,90,.06); }
+  .biz.has { border-color: var(--gold-dim); background: rgba(217,180,90,.06); }
   .biz.selected { border-color: var(--green); background: rgba(45,255,154,.12); box-shadow: inset 0 0 0 1px var(--green), inset 0 0 24px rgba(45,255,154,.25); color: var(--text); }
   .biz .num { font-family: Consolas, "Courier New", monospace; font-size: 11px; letter-spacing: .2em; color: var(--green); }
   .biz .name { font-size: 18px; font-weight: 800; color: var(--text); }
-  .biz .info { font-size: 13px; }
-  .biz .stock { font-size: 14px; font-weight: 700; color: var(--green); }
-  .make-btn { margin-top: auto; padding: 7px; font-weight: 800; font-size: 14px; letter-spacing: .05em; color: #1a1304; border: none;
-    background: linear-gradient(180deg, #f3d98d, var(--gold)); clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
-  .make-btn:hover:not(:disabled) { filter: brightness(1.12); }
-  .make-btn:disabled { background: #26332d; color: #62756a; cursor: not-allowed; }
+  .biz .info { font-size: 12.5px; line-height: 1.5; }
+  .biz .stock { font-size: 13px; font-weight: 700; color: var(--gold); margin-top: auto; }
+
   .side { display: flex; flex-direction: column; gap: 12px; }
   .side button {
     font-size: 22px; font-weight: 800; letter-spacing: .25em; padding: 22px 8px 22px 16px; border: none; color: #03140c;
@@ -112,11 +105,37 @@
   #sellBtn { background: linear-gradient(180deg, #7dffbf, #12b872); }
   #refundBtn { background: linear-gradient(180deg, #d8e4ee, #8ea3b5); }
   #workBtn { background: linear-gradient(180deg, #f3d98d, #c99a2e); }
-  .msg { margin-top: 18px; min-height: 48px; padding: 12px 16px; font-size: 15px; background: rgba(0,0,0,.4); border-left: 4px solid var(--green); }
+
+  /* 메뉴판 */
+  .menu-panel { margin-top: 18px; padding: 12px 14px; border: 1px solid var(--green-dim); background: rgba(0,0,0,.3); }
+  .menu-panel h3 { margin: 0 0 10px; font-size: 15px; color: var(--gold); letter-spacing: .05em; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { color: var(--text); background: rgba(255,255,255,.05); border: 1px solid #35493f; padding: 8px 14px; font-size: 14px;
+    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); text-align: left; }
+  .chip small { display: block; color: var(--muted); font-size: 11.5px; }
+  .chip:hover { background: rgba(45,255,154,.12); }
+  .chip.on { background: linear-gradient(180deg, rgba(45,255,154,.35), rgba(45,255,154,.15)); border-color: var(--green); }
+
+  .msg { margin-top: 14px; min-height: 48px; padding: 12px 16px; font-size: 15px; background: rgba(0,0,0,.4); border-left: 4px solid var(--green); }
   .msg::before { content: "▶ "; color: var(--green); }
   .help { margin-top: 10px; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
 
-  /* 돈이 늘고 줄 때 떠오르는 글자 */
+  /* 판매 창 */
+  .modal { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,.65); }
+  .modal-box { width: 100%; max-width: 560px; }
+  .modal-in { padding: 22px; }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .modal-head h3 { margin: 0; font-size: 18px; color: var(--gold); }
+  .row { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; align-items: center; padding: 10px 0; border-top: 1px solid #25382f; }
+  .row .nm { font-weight: 800; }
+  .row .sub { font-size: 12.5px; color: var(--muted); }
+  .row .btns { display: flex; gap: 8px; }
+  .row button { padding: 8px 12px; font-weight: 800; font-size: 13px; border: none; color: #03140c; background: linear-gradient(180deg, #7dffbf, #12b872);
+    clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%); }
+  .row button.all { background: linear-gradient(180deg, #f3d98d, #c99a2e); }
+  .row button:disabled { background: #26332d; color: #62756a; cursor: not-allowed; }
+  .modal-foot { margin-top: 12px; min-height: 22px; font-size: 14px; color: var(--green); }
+
   .float { position: absolute; right: 10px; top: -4px; font-weight: 800; pointer-events: none; animation: rise 1s ease-out forwards; }
   .float.plus { color: var(--green); text-shadow: 0 0 10px rgba(45,255,154,.8); }
   .float.minus { color: var(--red); }
@@ -124,6 +143,104 @@
   @keyframes pop { 0% { transform: scale(1); } 50% { transform: scale(1.12); } 100% { transform: scale(1); } }
   .pop { animation: pop .25s; }
 
+  /* ===== v6: 직업별 움직이는 아이콘 + 모션 그래픽 (전부 직접 그린 그림 · 외부 이미지 없음) ===== */
+  .board { position: relative; z-index: 1; animation: boardIn .5s cubic-bezier(.2,.8,.2,1); }
+  @keyframes boardIn { from { opacity: 0; transform: translateY(16px) scale(.97); } to { opacity: 1; transform: none; } }
+
+  /* 아이콘 틀 */
+  .ic-wrap { flex: none; width: 62px; height: 62px; padding: 5px; border-radius: 16px; position: relative;
+    background: radial-gradient(circle at 50% 40%, rgba(45,255,154,.16), rgba(0,0,0,.35) 75%); border: 1px solid #2a3f34;
+    transition: transform .2s, box-shadow .2s, border-color .2s; }
+  .ic-wrap.big { width: 84px; height: 84px; padding: 7px; border-radius: 20px; }
+  .ic-wrap.sm { width: 36px; height: 36px; padding: 3px; border-radius: 10px; }
+  .ic-wrap.act { animation: icAct .6s ease-out; }
+  .biz:hover .ic-wrap { transform: scale(1.08) rotate(-3deg); }
+  .biz.selected .ic-wrap, .menu-panel .ic-wrap { border-color: var(--green); box-shadow: 0 0 16px rgba(45,255,154,.5), inset 0 0 12px rgba(45,255,154,.22); }
+  .ic { width: 100%; height: 100%; display: block; }
+  .ic * { transform-box: fill-box; transform-origin: 50% 50%; }
+  .ic .bob   { animation: icBob 2s ease-in-out infinite; }
+  .ic .steam { fill: none; stroke: #e9f4ee; stroke-width: 2.2; stroke-linecap: round; opacity: .5; animation: icSteam 2.4s ease-in-out infinite; }
+  .ic .s2 { animation-delay: .8s; } .ic .s3 { animation-delay: 1.6s; }
+  .ic .flame { transform-origin: 50% 100%; animation: icFlame .7s ease-in-out infinite; }
+  .ic .f2 { animation-delay: .2s; animation-duration: .55s; } .ic .f3 { animation-delay: .4s; }
+  .ic .lid   { transform-origin: 0% 100%; animation: icLid 3s ease-in-out infinite; }
+  .ic .flip  { animation: icFlip 2.4s ease-in-out infinite; }
+  .ic .wob   { animation: icWob 1.6s ease-in-out infinite; }
+  .ic .jmp   { animation: icJmp 1.3s ease-in-out infinite; }
+  .ic .bub   { animation: icBub 1.4s ease-in-out infinite; }
+  .ic .puff  { transform-origin: 50% 100%; animation: icPuff 2.2s ease-in-out infinite; }
+  .ic .tbob  { animation: icTbob .45s ease-in-out infinite; }
+  .ic .wheel { animation: icSpin .5s linear infinite; }
+  .ic .road  { fill: none; stroke: #8fa89a; stroke-width: 2; stroke-dasharray: 6 6; animation: icRoad .35s linear infinite; }
+  .ic .spd   { fill: none; stroke: #e9f4ee; stroke-width: 2; stroke-linecap: round; animation: icSpd .6s linear infinite; }
+  .ic .slide { animation: icSlide 4s linear infinite; }
+  .ic .beat  { animation: icBeat 1.1s ease-in-out infinite; }
+  .ic .tilt  { animation: icTilt 1.2s ease-in-out infinite; }
+  .ic .toss  { animation: icToss 1.2s ease-in-out infinite; }
+  .ic .spin  { animation: icSpin 9s linear infinite; }
+  .ic .tw    { fill: #fff3cf; animation: icTw 2s ease-in-out infinite; }
+  @keyframes icBob   { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
+  @keyframes icSteam { 0% { opacity: 0; transform: translateY(4px) scale(.9); } 30% { opacity: .85; } 100% { opacity: 0; transform: translateY(-9px) scale(1.15); } }
+  @keyframes icFlame { 0%,100% { transform: scale(1,1); } 30% { transform: scale(.88,1.18); } 60% { transform: scale(1.1,.86); } }
+  @keyframes icLid   { 0%,15% { transform: rotate(0); } 35%,65% { transform: rotate(-18deg); } 85%,100% { transform: rotate(0); } }
+  @keyframes icFlip  { 0%,50%,100% { transform: translateY(0) rotate(360deg); } 0% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-10px) rotate(180deg); } }
+  @keyframes icWob   { 0%,100% { transform: rotate(-8deg) translateY(0); } 50% { transform: rotate(8deg) translateY(-2px); } }
+  @keyframes icJmp   { 0%,50%,100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-8px) rotate(25deg); } }
+  @keyframes icBub   { 0%,100% { transform: scale(0); opacity: 0; } 50% { transform: scale(1); opacity: 1; } }
+  @keyframes icPuff  { 0%,100% { transform: scale(1,1); } 50% { transform: scale(1.04,1.1); } }
+  @keyframes icTbob  { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-1.2px); } }
+  @keyframes icSpin  { to { transform: rotate(360deg); } }
+  @keyframes icRoad  { to { stroke-dashoffset: 12; } }
+  @keyframes icSpd   { 0% { transform: translateX(6px); opacity: 0; } 40% { opacity: .9; } 100% { transform: translateX(-5px); opacity: 0; } }
+  @keyframes icSlide { 0% { transform: translateX(-46px); opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { transform: translateX(46px); opacity: 0; } }
+  @keyframes icBeat  { 0%,100% { transform: scale(1); } 50% { transform: scale(1.25); } }
+  @keyframes icTilt  { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+  @keyframes icToss  { 0%,70%,100% { transform: translateY(0) rotate(0); } 35% { transform: translateY(-15px) rotate(180deg); } }
+  @keyframes icTw    { 0%,100% { transform: scale(.2); opacity: .2; } 50% { transform: scale(1); opacity: 1; } }
+  @keyframes icAct   { 0% { transform: scale(1); } 25% { transform: scale(1.28) rotate(-8deg); } 55% { transform: scale(.94) rotate(4deg); } 100% { transform: scale(1); } }
+
+  /* 카드 · 메뉴판 */
+  .biz { flex-direction: row; align-items: center; gap: 12px; animation: cardIn .45s backwards; animation-delay: calc(var(--i, 0) * 50ms); }
+  @keyframes cardIn { from { opacity: 0; transform: translateX(-14px) scale(.96); } to { opacity: 1; transform: none; } }
+  .biz-txt { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+  .biz .stock { margin-top: 2px; } .biz .stock:empty { display: none; }
+  .mhead { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+  .menu-panel h3 { margin: 0; }
+  .em { display: inline-block; animation: emBob 2.2s ease-in-out infinite; animation-delay: var(--d, 0s); }
+  .chip.on .em { animation: emWiggle .9s ease-in-out infinite; }
+  @keyframes emBob { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-2px) rotate(-6deg); } }
+  @keyframes emWiggle { 0%,100% { transform: rotate(-12deg) scale(1.1); } 50% { transform: rotate(12deg) scale(1.25); } }
+  #sellTitle { display: flex; align-items: center; gap: 10px; }
+
+  /* 처음 화면: 직업 아이콘 줄 + 반짝이는 제목 */
+  .ticker { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 730px; }
+  .ticker .ic-wrap { width: 54px; height: 54px; animation: tkWave 2.4s ease-in-out infinite; animation-delay: calc(var(--i) * .14s); }
+  @keyframes tkWave { 0%,60%,100% { transform: translateY(0); } 30% { transform: translateY(-10px); } }
+  #startBoard h1 { background: linear-gradient(100deg, #d9b45a 30%, #fffbea 50%, #d9b45a 70%); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; animation: shimmer 4s linear infinite; }
+  @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+  .eyebrow { animation: blink 3s ease-in-out infinite; }
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: .4; } }
+
+  /* 돈(동전)과 버튼 그림 */
+  .readout, .money { display: inline-flex; align-items: center; gap: 8px; }
+  .coin { display: inline-block; width: 22px; height: 22px; flex: none; }
+  .coin svg { width: 100%; height: 100%; display: block; animation: icCoin 2.6s ease-in-out infinite; }
+  @keyframes icCoin { 0%,100% { transform: scaleX(1); } 50% { transform: scaleX(.12); } }
+  .side button { display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .side button svg { width: 30px; height: 30px; flex: none; }
+  .side button .coin { width: 28px; height: 28px; }
+  .bi-rot { animation: icSpin 3s linear infinite reverse; transform-origin: 50% 50%; transform-box: fill-box; }
+  .bi-tilt { animation: icTilt 1s ease-in-out infinite; transform-origin: 50% 50%; transform-box: fill-box; }
+  .bi-egg { animation: icToss 1s ease-in-out infinite; transform-origin: 50% 50%; transform-box: fill-box; }
+
+  /* 배경에 천천히 떠오르는 음식 그림 · 튀어 오르는 효과 */
+  .amb { position: fixed; bottom: -50px; z-index: 0; pointer-events: none; opacity: 0; animation: ambUp linear infinite; }
+  @keyframes ambUp { 0% { transform: translateY(0) rotate(0); opacity: 0; } 10%,85% { opacity: .15; } 100% { transform: translateY(-115vh) rotate(300deg); opacity: 0; } }
+  #fx { position: fixed; inset: 0; pointer-events: none; z-index: 60; overflow: hidden; }
+  .fxp { position: absolute; left: 0; top: 0; line-height: 1; font-size: 26px; will-change: transform, opacity; }
+  .fxp .coin { width: 24px; height: 24px; display: block; } .fxp .coin svg { animation: none; }
+
+  @media (min-width: 641px) { .side { position: sticky; top: 16px; align-self: start; } }
   @media (max-width: 640px) {
     .board-in { padding: 18px 14px; }
     .layout { grid-template-columns: 1fr; }
@@ -131,6 +248,7 @@
     .side button { flex: 1; font-size: 17px; letter-spacing: .1em; padding: 16px 4px; }
     .play-btn { font-size: 30px; padding: 16px 52px; }
     #startBoard h1 { font-size: 32px; }
+    .row { grid-template-columns: 1fr; }
   }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
@@ -139,10 +257,12 @@
 
 <!-- 첫 번째 게임판: 가운데 플레이 버튼 -->
 <main class="board" id="startBoard"><div class="board-in">
-  <div class="eyebrow">Mission Ready</div>
-  <h1>머니 커맨더</h1>
-  <div class="readout">내 자금 <b id="startMoney">100</b> 원</div>
+  <div class="eyebrow">Kitchen Ready</div>
+  <h1>요리 커맨더</h1>
+  <div class="ticker" id="ticker" aria-hidden="true"></div>
+  <div class="readout"><span class="coin" data-coin></span>내 자금 <b id="startMoney">100</b> 원</div>
   <button class="play-btn" id="playBtn">플레이</button>
+  <div class="sound-note">🎵 플레이를 누르면 사업마다 다른 음악이 나와요. 소리는 게임 화면에서 끄거나 줄일 수 있어요.</div>
   <button class="reset" id="resetBtn">처음부터 다시 (100원으로)</button>
 </div></main>
 
@@ -150,52 +270,294 @@
 <main class="board hidden" id="gameBoard"><div class="board-in">
   <div class="top">
     <button class="back" id="backBtn">◀ 처음 화면</button>
-    <h2>사업을 골라 자금을 모아라</h2>
-    <div class="money" id="moneyBox">자금 <b id="money">100</b> 원</div>
+    <h2>요리 사업을 골라 자금을 모아라</h2>
+    <div class="money" id="moneyBox"><span class="coin" data-coin></span>자금 <b id="money">100</b> 원</div>
+  </div>
+  <div class="musicbar">
+    <button class="sound-btn" id="soundBtn" aria-pressed="true">🔊 소리 켜짐</button>
+    <label>볼륨 <input type="range" id="vol" min="0" max="100" value="50" aria-label="볼륨"></label>
+    <span id="nowPlaying">♪</span>
   </div>
   <div class="layout">
     <div class="biz-list" id="bizList"></div>
     <div class="side">
-      <button id="sellBtn">판매</button>
-      <button id="refundBtn">환불</button>
-      <button id="workBtn">작업</button>
+      <button id="sellBtn"><span class="coin" data-coin></span>판매</button>
+      <button id="refundBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="bi-rot"><path d="M20 12a8 8 0 1 1-2.6-5.9" fill="none" stroke="#03140c" stroke-width="2.8" stroke-linecap="round"/><path d="M21.5 2.5v7.5h-7.5z" fill="#03140c"/></g></svg>환불</button>
+      <button id="workBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="bi-tilt"><circle cx="10" cy="15" r="7.5" fill="#03140c"/><circle cx="10" cy="15" r="5.2" fill="#4b5a52"/><path d="M17 12l6-4" stroke="#03140c" stroke-width="3" stroke-linecap="round"/></g><circle class="bi-egg" cx="10" cy="13" r="2.8" fill="#ffd76a"/></svg>작업</button>
     </div>
   </div>
-  <div class="msg" id="msg">사업 카드를 눌러 고르고, 「만들기」로 사업을 시작해 보세요.</div>
-  <div class="help">작업 = 일해서 결과물 1개 만들기 · 판매 = 모은 결과물을 팔아 돈 받기 · 환불 = 사업을 그만두고 만든 값 돌려받기 (모아 둔 결과물은 사라져요)</div>
+  <div class="menu-panel" id="menuPanel"></div>
+  <div class="msg" id="msg">요리 사업 카드를 눌러 고르고, 메뉴를 정한 뒤 「작업」을 눌러 보세요. 돈은 안 들어요!</div>
+  <div class="help">
+    작업 = 고른 메뉴 1인분 만들기 (공짜) · 판매 = 메뉴를 골라 팔아서 돈 받기 · 환불 = 방금 판 것을 손님에게 돌려주기 (음식은 다시 돌아와요)<br>
+    🎵 음악과 효과음은 이 페이지가 직접 만들어 내는 소리예요. 남의 노래나 음원 파일을 쓰지 않아서 저작권 걱정이 없어요.
+  </div>
 </div></main>
 
-<script>
-  // 사업 6가지 (6번 유튜버는 Claude가 낸 아이디어)
-  const BUSINESSES = [
-    { id: 1, icon: "👔", name: "회사원",           cost: 80,  item: "보고서",       price: 25 },
-    { id: 2, icon: "🥩", name: "고깃집 사장",       cost: 150, item: "고기 한 접시", price: 50 },
-    { id: 3, icon: "📝", name: "구직자",           cost: 10,  item: "이력서",       price: 3  },
-    { id: 4, icon: "🏪", name: "편의점 아르바이트", cost: 30,  item: "정리한 진열대", price: 8  },
-    { id: 5, icon: "🧱", name: "공사하는 일용직",   cost: 50,  item: "쌓은 벽돌",    price: 15 },
-    { id: 6, icon: "🎥", name: "유튜버",           cost: 120, item: "영상",         price: 40 }
-  ];
-  const KEY = "sonMoneyGame_v1";   // 기존 게임(index.html)과 같은 저장 칸을 써서 돈이 이어진다
-  const START_MONEY = 100;
+<!-- 판매 창: 메뉴를 골라 판다 -->
+<div class="modal hidden" id="sellModal" role="dialog" aria-modal="true" aria-labelledby="sellTitle">
+  <div class="modal-box"><div class="modal-in">
+    <div class="modal-head"><h3 id="sellTitle">판매</h3><button class="back" id="sellClose">닫기 ✕</button></div>
+    <div id="sellRows"></div>
+    <div class="modal-foot" id="sellMsg"></div>
+  </div></div>
+</div>
 
-  function freshState() {
-    const biz = {};
-    BUSINESSES.forEach(b => biz[b.id] = { built: false, stock: 0 });
-    return { money: START_MONEY, biz, selected: null };
-  }
+<script>
+  // ===== 요리 사업 11가지, 사업마다 메뉴 3가지 (이름·값은 Claude가 정함) =====
+  // n 이름 / u 단위 / p 1개 가격 / e 그림
+  const BUSINESSES = [
+    { id: 1, icon: "🍱", name: "도시락 가게 사장", menu: [
+      { n: "김치 도시락", u: "개", p: 20, e: "🍱" }, { n: "불고기 도시락", u: "개", p: 25, e: "🍱" }, { n: "돈까스 도시락", u: "개", p: 35, e: "🍱" } ] },
+    { id: 2, icon: "🥩", name: "고깃집 사장", menu: [
+      { n: "삼겹살", u: "접시", p: 40, e: "🥓" }, { n: "갈비", u: "접시", p: 50, e: "🍖" }, { n: "한우 구이", u: "접시", p: 70, e: "🥩" } ] },
+    { id: 3, icon: "🍙", name: "김밥 노점 사장", menu: [
+      { n: "참치김밥", u: "줄", p: 2, e: "🍙" }, { n: "치즈김밥", u: "줄", p: 3, e: "🍙" }, { n: "소고기김밥", u: "줄", p: 5, e: "🍙" } ] },
+    { id: 4, icon: "🍢", name: "분식집 사장", menu: [
+      { n: "떡볶이", u: "그릇", p: 7, e: "🌶️" }, { n: "순대", u: "접시", p: 8, e: "🍢" }, { n: "튀김 세트", u: "접시", p: 10, e: "🍤" } ] },
+    { id: 5, icon: "🥖", name: "빵집 제빵사", menu: [
+      { n: "식빵", u: "개", p: 12, e: "🍞" }, { n: "크루아상", u: "개", p: 16, e: "🥐" }, { n: "마카롱", u: "개", p: 20, e: "🍬" } ] },
+    { id: 6, icon: "🌮", name: "푸드트럭 사장", menu: [
+      { n: "핫도그", u: "개", p: 30, e: "🌭" }, { n: "타코", u: "개", p: 40, e: "🌮" }, { n: "케밥", u: "개", p: 55, e: "🥙" } ] },
+    { id: 7, icon: "🍣", name: "초밥집 사장", menu: [
+      { n: "연어초밥", u: "접시", p: 60, e: "🍣" }, { n: "광어초밥", u: "접시", p: 70, e: "🍣" }, { n: "모둠초밥", u: "접시", p: 95, e: "🍱" } ] },
+    { id: 8, icon: "☕", name: "카페 사장", menu: [
+      { n: "커피", u: "잔", p: 70, e: "☕" }, { n: "티", u: "잔", p: 60, e: "🍵" }, { n: "베이커리", u: "개", p: 100, e: "🥐" } ] },
+    { id: 9, icon: "🍜", name: "중국집 사장", menu: [
+      { n: "짜장면", u: "그릇", p: 100, e: "🍜" }, { n: "짬뽕", u: "그릇", p: 115, e: "🍲" }, { n: "탕수육", u: "접시", p: 150, e: "🍤" } ] },
+    { id: 10, icon: "🍝", name: "이탈리안 레스토랑 셰프", menu: [
+      { n: "피자", u: "판", p: 130, e: "🍕" }, { n: "파스타", u: "접시", p: 140, e: "🍝" }, { n: "스테이크", u: "접시", p: 190, e: "🥩" } ] },
+    { id: 11, icon: "🍲", name: "한정식집 사장", menu: [
+      { n: "된장찌개 정식", u: "상", p: 150, e: "🍲" }, { n: "불고기 정식", u: "상", p: 180, e: "🍚" }, { n: "궁중 한 상", u: "상", p: 250, e: "🍱" } ] }
+  ];
+  const biz = id => BUSINESSES.find(b => b.id === id);
+
+  // ===== 직업별 움직이는 아이콘: 직접 그린 그림(SVG) + CSS 움직임. 외부 그림 파일 없음 =====
+  const wisp  = (x, y, k) => `<path class="steam s${k}" d="M${x} ${y}c-3.5-3.5 3.5-6 0-10"/>`;                        // 김
+  const spark = (x, y, d, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path class="tw" style="animation-delay:${d}s" d="M0-5L1.4-1.4L5 0L1.4 1.4L0 5L-1.4 1.4L-5 0L-1.4-1.4Z"/></g>`; // 반짝이
+  const flame = (x, y, k, c) => `<g transform="translate(${x} ${y})"><path class="flame f${k}" fill="${c}" d="M0 0C-6-5-3-10 0-15C3-10 6-5 0 0Z"/></g>`; // 불꽃
+  const slice = (x, y, d) => `<g transform="translate(${x} ${y})"><g class="wob" style="animation-delay:${d}s"><circle r="11" fill="#17201c"/><circle r="8.6" fill="#f7f2e4"/>` +
+    `<rect x="-4.5" y="-4.8" width="3.8" height="3.8" rx="1" fill="#f08a24"/><rect x=".7" y="-4.8" width="3.8" height="3.8" rx="1" fill="#f2d33b"/>` +
+    `<rect x="-4.5" y=".7" width="3.8" height="3.8" rx="1" fill="#52b95e"/><circle cx="2.6" cy="2.6" r="2.1" fill="#e6c9a0"/></g></g>`;      // 김밥 한 조각
+  const sushi = (d, c) => `<g class="slide" style="animation-delay:${d}s"><rect x="20" y="37" width="24" height="11" rx="5.5" fill="#fbf8f0"/>` +
+    `<path d="M18 39C18 29 46 29 46 39C42 42 22 42 18 39Z" fill="${c}"/><path d="M26 34l3 5M32 33l3 6M38 34l2 4" stroke="#ffe3d6" stroke-width="1.4" stroke-linecap="round"/></g>`; // 초밥 하나
+  const wheel = x => `<g transform="translate(${x} 48)"><g class="wheel"><circle r="6.5" fill="#1d1d1d"/><circle r="2.6" fill="#9aa5ad"/><path d="M0-5.5V5.5M-5.5 0H5.5" stroke="#9aa5ad" stroke-width="1.4"/></g></g>`;
+  const SV = inner => `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true">${inner}</svg>`;
+
+  const ICONS = {
+    // 1 도시락: 뚜껑이 열렸다 닫히며 김이 나요
+    1: SV(wisp(22, 21, 1) + wisp(32, 21, 2) + wisp(42, 21, 3) + `<g class="bob">` +
+      `<rect x="10" y="32" width="44" height="20" rx="4" fill="#4a3522" stroke="#d9b45a" stroke-width="2"/>` +
+      `<rect x="13" y="35" width="17" height="14" rx="2.5" fill="#f6f1e2"/><circle cx="21.5" cy="42" r="2.4" fill="#c8362d"/>` +
+      `<rect x="33" y="35" width="18" height="6" rx="2" fill="#e0763a"/><rect x="33" y="43" width="18" height="6" rx="2" fill="#5fbf6a"/>` +
+      `<rect class="lid" x="8" y="25" width="48" height="7" rx="3" fill="#d9b45a"/></g>`),
+    // 2 고깃집: 불판 위에서 고기가 뒤집히고 불꽃이 일렁여요
+    2: SV(wisp(24, 27, 1) + wisp(40, 27, 2) +
+      `<g class="flip"><rect x="14" y="30" width="36" height="11" rx="5.5" fill="#d1495b"/><path d="M19 35.5h26" stroke="#f9d0cb" stroke-width="2.2" stroke-linecap="round"/><path d="M22 32.5h8M34 38.5h8" stroke="#8f2536" stroke-width="1.6" stroke-linecap="round"/></g>` +
+      `<rect x="8" y="43" width="48" height="4" rx="2" fill="#a3afb8"/><path d="M14 47v3M24 47v3M34 47v3M44 47v3M52 47v3" stroke="#a3afb8" stroke-width="2"/>` +
+      flame(20, 61, 1, "#ff7a1a") + flame(32, 61, 2, "#ffb12a") + flame(44, 61, 3, "#ff7a1a")),
+    // 3 김밥 노점: 김밥 조각들이 흔들흔들
+    3: SV(slice(20, 26, 0) + slice(44, 26, .4) + slice(32, 46, .8) + spark(54, 8, 0, 1.2) + spark(10, 10, 1, .9)),
+    // 4 분식집: 떡이 튀어 오르고 양념이 보글보글
+    4: SV(wisp(20, 20, 1) + wisp(32, 20, 2) + wisp(44, 20, 3) + `<g class="bob">` +
+      `<path d="M8 32H56C56 47 46 55 32 55C18 55 8 47 8 32Z" fill="#f2ede2" stroke="#d9b45a" stroke-width="2"/><ellipse cx="32" cy="32" rx="24" ry="5" fill="#d7322a"/>` +
+      `<g transform="rotate(-14 21 28)"><rect class="jmp" x="15" y="23" width="12" height="7" rx="3.5" fill="#fbefdc"/></g>` +
+      `<g transform="rotate(6 32 26)"><rect class="jmp" style="animation-delay:.4s" x="26" y="21" width="12" height="7" rx="3.5" fill="#fbefdc"/></g>` +
+      `<g transform="rotate(16 43 28)"><rect class="jmp" style="animation-delay:.8s" x="37" y="23" width="12" height="7" rx="3.5" fill="#fbefdc"/></g>` +
+      `<circle class="bub" cx="19" cy="34" r="2" fill="#ff9a8a"/><circle class="bub" style="animation-delay:.5s" cx="31" cy="35" r="2.4" fill="#ff9a8a"/><circle class="bub" style="animation-delay:.9s" cx="44" cy="34" r="2" fill="#ff9a8a"/></g>`),
+    // 5 빵집: 빵이 부풀고 김이 모락모락
+    5: SV(wisp(24, 19, 1) + wisp(34, 17, 2) + wisp(44, 19, 3) + spark(12, 14, .3, .9) + spark(54, 22, 1.2, .8) +
+      `<g class="puff"><path d="M10 44C6 32 16 20 32 20C48 20 58 32 54 44Z" fill="#e0a050"/><rect x="10" y="43" width="44" height="10" rx="3" fill="#b9732a"/>` +
+      `<path d="M21 29l6 8M31 26l6 10M41 29l5 8" stroke="#f6d9a3" stroke-width="3" stroke-linecap="round"/></g>`),
+    // 6 푸드트럭: 바퀴가 돌고 길이 흘러가요
+    6: SV(`<path class="spd" d="M0 26h5"/><path class="spd" style="animation-delay:.2s" d="M0 34h6"/><path class="spd" style="animation-delay:.4s" d="M1 42h4"/>` +
+      `<g class="tbob"><rect x="8" y="20" width="36" height="26" rx="3" fill="#f2a93b"/><rect x="13" y="29" width="26" height="11" rx="1.5" fill="#12261f"/>` +
+      `<rect x="11" y="24" width="8" height="5" fill="#e0453a"/><rect x="19" y="24" width="8" height="5" fill="#fff"/><rect x="27" y="24" width="8" height="5" fill="#e0453a"/><rect x="35" y="24" width="6" height="5" fill="#fff"/>` +
+      `<path d="M44 26h9l7 9v11H44z" fill="#e08f1f"/><path d="M47 29h5l4 6h-9z" fill="#bfe6ff"/>` + wheel(18) + wheel(51) + `</g>` +
+      `<path class="road" d="M2 58H62"/>`),
+    // 7 초밥집: 초밥이 레일 위를 지나가요
+    7: SV(`<circle class="beat" cx="32" cy="15" r="7" fill="#e53935"/><path d="M14 8h36" stroke="#d9b45a" stroke-width="2" stroke-linecap="round"/>` +
+      sushi(0, "#ff8a65") + sushi(-2, "#ef5350") +
+      `<rect x="0" y="48" width="64" height="9" fill="#26332d"/><path class="road" d="M0 52.5H64" stroke="#6f8c7c" stroke-dasharray="5 5"/>`),
+    // 8 카페: 커피에서 김이 오르고 하트가 두근두근
+    8: SV(wisp(24, 22, 1) + wisp(32, 22, 2) + wisp(40, 22, 3) + `<g class="bob">` +
+      `<path d="M46 31h4a6 6 0 0 1 0 12h-5" fill="none" stroke="#f3ece0" stroke-width="3.4" stroke-linecap="round"/>` +
+      `<path d="M14 26H46V37C46 47 40 53 30 53C20 53 14 47 14 37Z" fill="#f3ece0"/><ellipse cx="30" cy="26" rx="16" ry="3.4" fill="#6b3f1d"/>` +
+      `<g transform="translate(30 39) scale(1.4)"><path class="beat" fill="#ff5c6c" d="M0 3C-6-2-4-7 0-4C4-7 6-2 0 3Z"/></g></g>` +
+      `<ellipse cx="30" cy="57" rx="23" ry="3.4" fill="#d9b45a"/>`),
+    // 9 중국집: 웍이 흔들리고 재료가 튀어 올라요
+    9: SV(`<path class="toss" d="M15 31c4-4 6 4 10 0" stroke="#f3d27a" stroke-width="2.8" fill="none" stroke-linecap="round"/>` +
+      `<circle class="toss" style="animation-delay:.2s" cx="31" cy="29" r="2.8" fill="#52b95e"/><rect class="toss" style="animation-delay:.4s" x="37" y="28" width="5" height="5" rx="1.2" fill="#f08a24"/>` +
+      `<circle class="toss" style="animation-delay:.6s" cx="46" cy="30" r="2.6" fill="#ff8a80"/>` +
+      `<g class="tilt"><path d="M6 34H58C56 46 46 52 32 52C18 52 8 46 6 34Z" fill="#46515a" stroke="#d9b45a" stroke-width="2"/><rect x="58" y="33" width="6" height="4" rx="2" fill="#c9a24a"/></g>` +
+      flame(18, 62, 1, "#ff7a1a") + flame(32, 62, 2, "#ffb12a") + flame(46, 62, 3, "#ff7a1a")),
+    // 10 이탈리안: 피자가 빙글빙글 돌며 통통 튀어요
+    10: SV(`<g class="bob"><g class="spin"><circle cx="32" cy="34" r="23" fill="#e0a54a"/><circle cx="32" cy="34" r="19.5" fill="#e04b2f"/><circle cx="32" cy="34" r="17.5" fill="#ffd76a"/>` +
+      `<path d="M32 34V16.5M32 34L47 43M32 34L17 43" stroke="#c98a2f" stroke-width="1" opacity=".6"/>` +
+      `<circle cx="25" cy="27" r="3.2" fill="#b3261e"/><circle cx="40" cy="29" r="3.2" fill="#b3261e"/><circle cx="32" cy="42" r="3.2" fill="#b3261e"/><circle cx="22" cy="39" r="3" fill="#b3261e"/><circle cx="43" cy="40" r="3" fill="#b3261e"/>` +
+      `<ellipse cx="33" cy="26" rx="3" ry="1.6" fill="#3fae5a" transform="rotate(30 33 26)"/><ellipse cx="29" cy="35" rx="3" ry="1.6" fill="#3fae5a" transform="rotate(-30 29 35)"/></g></g>` +
+      spark(8, 10, 0, 1) + spark(57, 14, 1, .9)),
+    // 11 한정식집: 뚝배기가 보글보글, 밥과 반찬에서 김이 나요
+    11: SV(wisp(13, 34, 1) + wisp(30, 29, 2) + wisp(37, 27, 3) + wisp(43, 29, 1) +
+      `<rect x="3" y="47" width="58" height="8" rx="3" fill="#7a4e2b"/><rect x="3" y="47" width="58" height="2" rx="1" fill="#a06a3a"/>` +
+      `<path d="M5 40H21C21 47 18 48 13 48C8 48 5 47 5 40Z" fill="#efe9dc"/><path d="M6 40C6 33 20 33 20 40Z" fill="#fffdf5"/>` +
+      `<path d="M24 35H48C48 46 44 48 36 48C28 48 24 46 24 35Z" fill="#8a5a46"/><rect x="22" y="31" width="28" height="4.5" rx="2" fill="#d9b45a"/><ellipse cx="36" cy="31.5" rx="12" ry="2" fill="#d7322a"/>` +
+      `<circle class="bub" cx="31" cy="31" r="1.8" fill="#ff9a8a"/><circle class="bub" style="animation-delay:.6s" cx="39" cy="31" r="1.8" fill="#ff9a8a"/>` +
+      `<ellipse cx="55" cy="46" rx="6" ry="2.6" fill="#cfd8dc"/><ellipse cx="55" cy="43.5" rx="4.2" ry="2.6" fill="#5fbf6a"/>`)
+  };
+  const COIN = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#d9b45a" stroke="#fff3cf" stroke-width="1.5"/><text x="12" y="16.6" text-anchor="middle" font-size="12" font-weight="800" fill="#6b5217" font-family="Malgun Gothic, sans-serif">₩</text></svg>`;
+
+  // ===== 저장 =====
+  const KEY = "sonMoneyGame_v2", OLD_KEY = "sonMoneyGame_v1";
+  const START_MONEY = 100;
+  function freshState() { return { money: START_MONEY, stock: {}, selected: 1, menuSel: {}, last: {} }; }
   function load() {
     try {
       const s = JSON.parse(localStorage.getItem(KEY));
-      if (s && typeof s.money === "number" && s.biz) return s;
+      if (s && typeof s.money === "number" && s.stock) return { money: s.money, stock: s.stock, selected: s.selected || 1, menuSel: s.menuSel || {}, last: s.last || {} };
+    } catch (e) {}
+    try { // 예전 버전의 돈은 이어받는다
+      const o = JSON.parse(localStorage.getItem(OLD_KEY));
+      if (o && typeof o.money === "number") { const f = freshState(); f.money = o.money; return f; }
     } catch (e) {}
     return freshState();
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
-
   let state = load();
   const $ = id => document.getElementById(id);
   const won = n => n.toLocaleString("ko-KR");
+  const skey = (b, i) => b.id + ":" + i;
+  const have = (b, i) => state.stock[skey(b, i)] || 0;
+  const total = b => b.menu.reduce((a, _, i) => a + have(b, i), 0);
+  const menuIdx = b => state.menuSel[b.id] || 0;
 
+  // ===== 음악: 브라우저가 직접 만들어 내는 소리 (음원 파일·남의 곡 없음) =====
+  // 사업마다 속도·음계·화음·악기 소리를 다르게 해서 서로 다른 분위기의 곡이 나온다.
+  // 멜로디는 정해진 규칙으로 만든 직접 작곡(자동 작곡)이라 기존 곡을 베끼지 않는다.
+  const PENTA = [0, 1, 2, 4, 5], MINPENTA = [0, 2, 3, 4, 6], FULL = [0, 1, 2, 3, 4, 5, 6];
+  const TRACKS = {
+    lobby: { title: "주방 로비", bpm: 90,  root: 60, mode: "major",  prog: [0,5,3,4], lead: PENTA,    density: .45, wave: "triangle", gain: .13, len: 2.5, bass: [0,8],        bassWave: "sine",     arp: 4, arpWave: "sine",     drums: false },
+    1:  { title: "도시락 산책",     bpm: 104, root: 62, mode: "major",  prog: [0,4,5,3], lead: PENTA,    density: .6,  wave: "triangle", gain: .13, len: 2,   bass: [0,8],        bassWave: "sine",     arp: 2, arpWave: "triangle", drums: true },
+    2:  { title: "불판 위의 블루스", bpm: 112, root: 57, mode: "minor",  prog: [0,3,0,4], lead: MINPENTA, density: .55, wave: "sawtooth", gain: .06, len: 2,   bass: [0,6,8,14],   bassWave: "triangle", arp: 4, arpWave: "triangle", drums: true },
+    3:  { title: "김밥 노점 칩튠",   bpm: 128, root: 67, mode: "major",  prog: [0,3,4,0], lead: PENTA,    density: .75, wave: "square",   gain: .05, len: 1.5, bass: [0,4,8,12],   bassWave: "triangle", arp: 2, arpWave: "square",   drums: true },
+    4:  { title: "떡볶이 퀵퀵",     bpm: 136, root: 65, mode: "mixo",   prog: [0,6,3,0], lead: [0,2,4,5,6], density: .7, wave: "square",  gain: .05, len: 1.5, bass: [0,3,8,11],   bassWave: "triangle", arp: 2, arpWave: "square",   drums: true },
+    5:  { title: "갓 구운 오르골",   bpm: 84,  root: 64, mode: "lydian", prog: [0,4,1,4], lead: [0,2,4,5,6], density: .5, wave: "sine",    gain: .16, len: 3,   bass: [0],          bassWave: "sine",     arp: 2, arpWave: "sine",     drums: false },
+    6:  { title: "트럭 위 그루브",   bpm: 110, root: 62, mode: "dorian", prog: [0,3,0,4], lead: MINPENTA, density: .6,  wave: "sawtooth", gain: .06, len: 2,   bass: [0,3,6,8,11,14], bassWave: "triangle", arp: 4, arpWave: "triangle", drums: true },
+    7:  { title: "초밥 레일 위에서", bpm: 82,  root: 57, mode: "minor",  prog: [0,5,2,6], lead: MINPENTA, density: .4,  wave: "sine",     gain: .15, len: 3,   bass: [0,8],        bassWave: "sine",     arp: 4, arpWave: "triangle", drums: false },
+    8:  { title: "카페의 오후",     bpm: 92,  root: 60, mode: "major",  prog: [1,4,0,5], lead: PENTA,    density: .45, wave: "triangle", gain: .14, len: 2.5, bass: [0,8],        bassWave: "sine",     arp: 4, arpWave: "sine",     drums: true },
+    9:  { title: "불꽃 팡파르",     bpm: 108, root: 62, mode: "major",  prog: [0,0,3,4], lead: PENTA,    density: .65, wave: "triangle", gain: .14, len: 2,   bass: [0,8],        bassWave: "triangle", arp: 2, arpWave: "triangle", drums: true },
+    10: { title: "골목 트라토리아", bpm: 100, root: 65, mode: "major",  prog: [0,4,5,3], lead: FULL,     density: .6,  wave: "triangle", gain: .13, len: 2,   bass: [0,8],        bassWave: "sine",     arp: 2, arpWave: "sine",     drums: false },
+    11: { title: "고요한 한 상",    bpm: 70,  root: 55, mode: "minor",  prog: [0,5,3,4], lead: MINPENTA, density: .35, wave: "sine",     gain: .17, len: 4,   bass: [0],          bassWave: "sine",     arp: 4, arpWave: "sine",     drums: false }
+  };
+  Object.keys(TRACKS).forEach((k, i) => { TRACKS[k].seed = 1000 + i * 7919; });
+
+  const Music = (() => {
+    const MODES = { major: [0,2,4,5,7,9,11], minor: [0,2,3,5,7,8,10], dorian: [0,2,3,5,7,9,10], mixo: [0,2,4,5,7,9,10], lydian: [0,2,4,6,7,9,11] };
+    let ctx = null, master = null, bus = null, noiseBuf = null, timer = null, step = 0, next = 0, cur = null, curId = null, melody = [];
+    let on = true, vol = .5;
+    try { const p = JSON.parse(localStorage.getItem("sonGameSound")); if (p) { on = p.on !== false; vol = typeof p.vol === "number" ? p.vol : .5; } } catch (e) {}
+
+    const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+    const rng = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    const note = (t, d) => { const sc = MODES[t.mode]; return t.root + sc[((d % 7) + 7) % 7] + 12 * Math.floor(d / 7); };
+
+    function buildMelody(t) {
+      const r = rng(t.seed), ok = d => t.lead.includes(((d % 7) + 7) % 7);
+      const snap = d => { for (let k = 0; k < 7; k++) { if (ok(d + k)) return d + k; if (ok(d - k)) return d - k; } return d; };
+      const m = new Array(64).fill(null); let c = snap(7);
+      for (let s = 0; s < 64; s++) {
+        const bar = s >> 4, st = s & 15, ch = t.prog[bar];
+        if (st === 0) { c = snap(ch + 7 + [0, 2, 4][Math.floor(r() * 3)]); m[s] = c; continue; }
+        if (bar === 3 && st >= 12) continue;                 // 끝에서 잠깐 쉬어 간다
+        if (st % 2 === 0 && r() < t.density) {
+          c = snap(c + [-2, -1, -1, 1, 1, 2][Math.floor(r() * 6)]);
+          if (c > 13) c -= 4; if (c < 4) c += 4; c = snap(c); m[s] = c;
+        }
+      }
+      return m;
+    }
+    function tone(t0, f, dur, type, g, cut, dest) {
+      const o = ctx.createOscillator(), e = ctx.createGain(), fl = ctx.createBiquadFilter();
+      o.type = type; o.frequency.value = f; fl.type = "lowpass"; fl.frequency.value = cut;
+      e.gain.setValueAtTime(0.0001, t0); e.gain.exponentialRampToValueAtTime(g, t0 + 0.012); e.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(fl); fl.connect(e); e.connect(dest || bus); o.start(t0); o.stop(t0 + dur + 0.05);
+    }
+    function kick(t0) {
+      const o = ctx.createOscillator(), e = ctx.createGain();
+      o.frequency.setValueAtTime(130, t0); o.frequency.exponentialRampToValueAtTime(42, t0 + 0.12);
+      e.gain.setValueAtTime(0.35, t0); e.gain.exponentialRampToValueAtTime(0.001, t0 + 0.16);
+      o.connect(e); e.connect(bus); o.start(t0); o.stop(t0 + 0.2);
+    }
+    function hat(t0) {
+      const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), e = ctx.createGain();
+      s.buffer = noiseBuf; f.type = "highpass"; f.frequency.value = 7000;
+      e.gain.setValueAtTime(0.05, t0); e.gain.exponentialRampToValueAtTime(0.001, t0 + 0.05);
+      s.connect(f); f.connect(e); e.connect(bus); s.start(t0); s.stop(t0 + 0.06);
+    }
+    function playStep(s, time) {
+      const t = cur, bar = s >> 4, st = s & 15, ch = t.prog[bar], sd = 60 / t.bpm / 4;
+      if (t.bass.includes(st)) tone(time, hz(note(t, ch - 7)), sd * 3.5, t.bassWave, .22, 600);
+      if (st % t.arp === 0) tone(time, hz(note(t, ch + [0, 2, 4, 2][(st / t.arp) % 4])), sd * t.arp * 1.4, t.arpWave, .07, 3000);
+      const L = melody[s]; if (L != null) tone(time, hz(note(t, L)), sd * t.len, t.wave, t.gain, 3500);
+      if (t.drums) { if (st === 0 || st === 8) kick(time); if (st % 4 === 2) hat(time); }
+    }
+    function tick() {
+      const sd = 60 / cur.bpm / 4;
+      while (next < ctx.currentTime + 0.2) { playStep(step, next); next += sd; step = (step + 1) % 64; }
+    }
+    function init() {
+      if (ctx) return true;
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+      ctx = new AC(); master = ctx.createGain(); master.gain.value = on ? vol * .6 : 0; master.connect(ctx.destination);
+      noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.1, ctx.sampleRate);
+      const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      return true;
+    }
+    function launch() {
+      clearInterval(timer); timer = null;
+      if (!ctx || !cur) return;
+      if (bus) { const ob = bus; ob.gain.setTargetAtTime(0, ctx.currentTime, 0.08); setTimeout(() => ob.disconnect(), 800); }
+      bus = ctx.createGain(); bus.connect(master);
+      if (!on) return;
+      melody = buildMelody(cur); step = 0; next = ctx.currentTime + 0.08; timer = setInterval(tick, 25);
+    }
+    function label() {
+      $("nowPlaying").textContent = cur ? "♪ 지금 나오는 곡: " + cur.title + " (직접 만든 곡)" : "♪";
+      $("soundBtn").textContent = on ? "🔊 소리 켜짐" : "🔇 소리 꺼짐";
+      $("soundBtn").setAttribute("aria-pressed", on);
+      $("vol").value = Math.round(vol * 100);
+    }
+    function persist() { try { localStorage.setItem("sonGameSound", JSON.stringify({ on, vol })); } catch (e) {} }
+    return {
+      play(id) {                                   // 사업(번호) 또는 "lobby" 곡을 튼다
+        if (!init()) return;
+        if (ctx.state === "suspended") ctx.resume();
+        if (curId === id && cur) { label(); return; }
+        curId = id; cur = TRACKS[id]; launch(); label();
+      },
+      setOn(v) {
+        on = v; persist();
+        if (ctx) { master.gain.setTargetAtTime(on ? vol * .6 : 0, ctx.currentTime, 0.05); if (on) { ctx.resume(); launch(); } else { clearInterval(timer); timer = null; } }
+        label();
+      },
+      setVol(v) { vol = v; persist(); if (ctx && on) master.gain.setTargetAtTime(vol * .6, ctx.currentTime, 0.05); },
+      isOn() { return on; },
+      pause() { if (ctx && ctx.state === "running") ctx.suspend(); },
+      resume() { if (ctx && on && ctx.state === "suspended") ctx.resume(); },
+      label,
+      sfx(kind) {                                  // 짧은 효과음
+        if (!on || !init()) return;
+        if (ctx.state === "suspended") ctx.resume();
+        const t = ctx.currentTime;
+        if (kind === "coin") { tone(t, 988, .12, "square", .09, 5000, master); tone(t + .09, 1319, .25, "square", .09, 5000, master); }
+        else if (kind === "work") { tone(t, 523 + Math.random() * 120, .09, "triangle", .12, 4000, master); }
+        else if (kind === "refund") { tone(t, 440, .12, "triangle", .12, 4000, master); tone(t + .1, 330, .22, "triangle", .12, 4000, master); }
+        else { tone(t, 660, .06, "triangle", .08, 4000, master); }
+      }
+    };
+  })();
+
+  // ===== 화면 =====
   function say(t) { $("msg").textContent = t; }
   function popMoney(diff) {
     const el = $("money"); el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
@@ -203,88 +565,180 @@
       const f = document.createElement("span");
       f.className = "float " + (diff > 0 ? "plus" : "minus");
       f.textContent = (diff > 0 ? "+" : "") + won(diff);
-      $("moneyBox").appendChild(f);
-      setTimeout(() => f.remove(), 1000);
+      $("moneyBox").appendChild(f); setTimeout(() => f.remove(), 1000);
     }
   }
 
+
+  // ----- 모션 그래픽: 튀어 오르는 음식 · 날아가는 동전 (움직임 줄이기 설정이면 생략) -----
+  const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const fxLayer = document.createElement("div"); fxLayer.id = "fx"; document.body.appendChild(fxLayer);
+  const centerOf = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+  const place = (c, dx, dy, s, r) => `translate(${c.x + dx}px, ${c.y + dy}px) translate(-50%, -50%) scale(${s}) rotate(${r}deg)`;
+  function burst(fromEl, html, n) {                 // 위로 튀었다가 떨어지는 그림들
+    if (reduce || !fromEl) return;
+    const c = centerOf(fromEl);
+    for (let i = 0; i < n; i++) {
+      const p = document.createElement("span"); p.className = "fxp"; p.innerHTML = html; fxLayer.appendChild(p);
+      const ang = -Math.PI / 2 + (Math.random() - .5) * Math.PI * 1.1, dist = 60 + Math.random() * 80;
+      const dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist, rot = (Math.random() - .5) * 360;
+      p.animate([
+        { transform: place(c, 0, 0, .3, 0), opacity: 0 },
+        { transform: place(c, dx * .6, dy, 1.15, rot / 2), opacity: 1, offset: .35 },
+        { transform: place(c, dx, dy + 90, .8, rot), opacity: 0 }
+      ], { duration: 900 + Math.random() * 400, delay: i * 35, easing: "cubic-bezier(.2,.7,.3,1)", fill: "both" }).onfinish = () => p.remove();
+    }
+  }
+  function flyCoins(fromEl, toEl, n) {              // 동전이 곡선을 그리며 날아간다
+    if (reduce || !fromEl || !toEl) return;
+    const a = centerOf(fromEl), z = centerOf(toEl);
+    for (let i = 0; i < n; i++) {
+      const p = document.createElement("span"); p.className = "fxp"; p.innerHTML = `<span class="coin">${COIN}</span>`; fxLayer.appendChild(p);
+      const mx = (a.x + z.x) / 2 + (Math.random() - .5) * 120, my = Math.min(a.y, z.y) - 50 - Math.random() * 60;
+      const an = p.animate([
+        { transform: place(a, 0, 0, .5, 0), opacity: 0 },
+        { transform: place({ x: mx, y: my }, 0, 0, 1.1, 200), opacity: 1, offset: .45 },
+        { transform: place(z, 0, 0, .6, 420), opacity: .2 }
+      ], { duration: 750 + Math.random() * 250, delay: i * 60, easing: "ease-in-out", fill: "both" });
+      an.onfinish = () => p.remove();
+      if (i === n - 1) an.addEventListener("finish", () => { const mb = $("moneyBox"); if (mb) mb.animate([{ transform: "scale(1)" }, { transform: "scale(1.12)" }, { transform: "scale(1)" }], 260); });
+    }
+  }
+  const act = el => { if (!el) return; el.classList.remove("act"); void el.offsetWidth; el.classList.add("act"); };
+  const em = (m, i) => `<span class="em" style="--d:${(i * .35).toFixed(2)}s">${m.e}</span>`;
+
+  // 처음 화면의 직업 아이콘 줄 · 동전 · 배경에 떠오르는 음식
+  function buildDecor() {
+    document.querySelectorAll("[data-coin]").forEach(e => { e.innerHTML = COIN; });
+    $("ticker").innerHTML = BUSINESSES.map((b, i) => `<div class="ic-wrap" style="--i:${i}">${ICONS[b.id]}</div>`).join("");
+    if (reduce) return;
+    const foods = ["🍱", "🥩", "🍙", "🍢", "🥖", "🌮", "🍣", "☕", "🍜", "🍝", "🍲", "✨"];
+    for (let i = 0; i < 14; i++) {
+      const s = document.createElement("span"); s.className = "amb"; s.textContent = foods[i % foods.length];
+      s.style.left = (Math.random() * 96) + "%"; s.style.fontSize = (18 + Math.random() * 18) + "px";
+      s.style.animationDuration = (16 + Math.random() * 14) + "s"; s.style.animationDelay = (-Math.random() * 28) + "s";
+      document.body.appendChild(s);
+    }
+  }
+
+  // ----- 사업 카드는 한 번만 만들고, 이후엔 표시만 바꾼다 (그래야 아이콘 움직임이 끊기지 않는다) -----
+  function buildCards() {
+    $("bizList").innerHTML = "";
+    BUSINESSES.forEach((b, idx) => {
+      const card = document.createElement("div");
+      card.className = "biz"; card.tabIndex = 0; card.dataset.id = b.id; card.style.setProperty("--i", idx);
+      card.innerHTML = `<div class="ic-wrap">${ICONS[b.id]}</div><div class="biz-txt"><div class="num">NO.${String(b.id).padStart(2, "0")}</div><div class="name">${b.name}</div>` +
+        `<div class="info">메뉴: ${b.menu.map(m => m.n).join(" · ")}</div><div class="stock"></div></div>`;
+      const pick = () => {
+        state.selected = b.id; save(); Music.play(b.id); Music.sfx("click"); render();
+        act(card.querySelector(".ic-wrap")); act($("menuIcon"));
+        say(`「${b.name}」 사업을 골랐어요. 메뉴를 정하고 「작업」을 눌러 보세요. 돈은 안 들어요!`);
+      };
+      card.addEventListener("click", pick);
+      card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+      $("bizList").appendChild(card);
+    });
+  }
   function render() {
     $("startMoney").textContent = won(state.money);
     $("money").textContent = won(state.money);
-    $("bizList").innerHTML = "";
-    BUSINESSES.forEach(b => {
-      const s = state.biz[b.id];
-      const card = document.createElement("div");
-      card.className = "biz" + (s.built ? " built" : "") + (state.selected === b.id ? " selected" : "");
-      card.tabIndex = 0;
-      let inner = `<div class="num">NO.0${b.id}</div><div class="name">${b.icon} ${b.name}</div>`;
-      inner += `<div class="info">작업하면 ${b.item} 1개 → 팔면 ${b.price}원</div>`;
-      if (s.built) inner += `<div class="stock">모은 ${b.item}: ${s.stock}개</div>`;
-      else inner += `<button class="make-btn" data-make="${b.id}" ${state.money < b.cost ? "disabled" : ""}>만들기 ${b.cost}원</button>`;
-      card.innerHTML = inner;
-      const pick = e => {
-        if (e.target.dataset && e.target.dataset.make) return;
-        state.selected = b.id; save(); render();
-        say(s.built ? `「${b.name}」 사업을 골랐어요. 작업·판매·환불을 눌러 보세요.` : `「${b.name}」 사업은 아직 안 만들었어요. 「만들기 ${b.cost}원」을 눌러요.`);
-      };
-      card.addEventListener("click", pick);
-      card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(e); } });
-      $("bizList").appendChild(card);
+    $("bizList").querySelectorAll(".biz").forEach(card => {
+      const b = biz(Number(card.dataset.id)), n = total(b);
+      card.classList.toggle("has", n > 0); card.classList.toggle("selected", state.selected === b.id);
+      card.querySelector(".stock").textContent = n > 0 ? `만들어 둔 요리 ${n}개` : "";
     });
-    document.querySelectorAll("[data-make]").forEach(btn => {
-      btn.addEventListener("click", e => { e.stopPropagation(); make(Number(btn.dataset.make)); });
+    renderMenu();
+  }
+  function renderMenu() {
+    const b = biz(state.selected), mi = menuIdx(b), mp = $("menuPanel");
+    if (!mp.firstChild) mp.innerHTML = `<div class="mhead"><div class="ic-wrap big" id="menuIcon"></div><h3 id="menuTitle"></h3></div><div class="chips" id="chips"></div>`;
+    if (mp.dataset.b !== String(b.id)) { mp.dataset.b = b.id; $("menuIcon").innerHTML = ICONS[b.id]; }
+    $("menuTitle").textContent = `${b.name} — 만들 메뉴를 고르세요`;
+    const chips = $("chips"); chips.innerHTML = "";
+    b.menu.forEach((m, i) => {
+      const c = document.createElement("button");
+      c.className = "chip" + (i === mi ? " on" : "");
+      c.innerHTML = `${em(m, i)} ${m.n}<small>${m.p}원 · 만든 것 ${have(b, i)}${m.u}</small>`;
+      c.addEventListener("click", () => { state.menuSel[b.id] = i; save(); Music.sfx("click"); renderMenu(); say(`만들 메뉴: 「${m.n}」 — 이제 「작업」을 눌러요.`); });
+      chips.appendChild(c);
     });
   }
 
-  function current() {
-    if (!state.selected) { say("먼저 사업 카드를 하나 눌러서 골라 주세요."); return null; }
-    const b = BUSINESSES.find(x => x.id === state.selected);
-    const s = state.biz[b.id];
-    if (!s.built) { say(`「${b.name}」 사업은 아직 안 만들었어요. 먼저 「만들기」를 눌러요.`); return null; }
-    return { b, s };
-  }
-
-  function make(id) {
-    const b = BUSINESSES.find(x => x.id === id);
-    if (state.money < b.cost) { say(`돈이 모자라요. ${b.cost}원이 필요해요.`); return; }
-    state.money -= b.cost; state.biz[id].built = true; state.selected = id;
-    save(); render(); popMoney(-b.cost);
-    say(`${b.icon} ${b.name} 사업을 만들었어요! (-${b.cost}원) 이제 「작업」을 눌러 보세요.`);
-  }
-
+  // 작업: 돈 없이 바로 만든다
   $("workBtn").addEventListener("click", () => {
-    const c = current(); if (!c) return;
-    c.s.stock += 1; save(); render();
-    say(`${c.b.icon} 작업 완료! ${c.b.item} 1개를 만들었어요. (모은 것: ${c.s.stock}개)`);
+    const b = biz(state.selected), i = menuIdx(b), m = b.menu[i], k = skey(b, i);
+    state.stock[k] = have(b, i) + 1; save(); Music.sfx("work"); render();
+    act(document.querySelector(".biz.selected .ic-wrap")); act($("menuIcon")); burst($("workBtn"), m.e, 7);
+    say(`${m.e} 작업 완료! ${m.n} 1${m.u} 완성! (만든 것: ${state.stock[k]}${m.u})`);
   });
 
-  $("sellBtn").addEventListener("click", () => {
-    const c = current(); if (!c) return;
-    if (c.s.stock === 0) { say(`팔 결과물(${c.b.item})이 없어요. 먼저 「작업」을 눌러요.`); return; }
-    const gain = c.s.stock * c.b.price, n = c.s.stock;
-    state.money += gain; c.s.stock = 0; save(); render(); popMoney(gain);
-    say(`${c.b.item} ${n}개를 팔아서 +${gain}원을 벌었어요! 🎉`);
+  // 판매: 창이 열리고 메뉴를 골라 판다
+  function renderSell() {
+    const b = biz(state.selected);
+    $("sellTitle").innerHTML = `<span class="ic-wrap sm">${ICONS[b.id]}</span><span>${b.name} — 판매할 메뉴를 고르세요</span>`;
+    $("sellRows").innerHTML = "";
+    b.menu.forEach((m, i) => {
+      const n = have(b, i), row = document.createElement("div");
+      row.className = "row";
+      row.innerHTML = `<div><div class="nm">${em(m, i)} ${m.n}</div><div class="sub">${m.p}원 / 1${m.u} · 만들어 둔 것 ${n}${m.u}</div></div>` +
+        `<div class="btns"><button data-one="${i}" ${n < 1 ? "disabled" : ""}>1${m.u} 팔기</button><button class="all" data-all="${i}" ${n < 1 ? "disabled" : ""}>모두 팔기</button></div>`;
+      $("sellRows").appendChild(row);
+    });
+  }
+  function openSell() { $("sellMsg").textContent = "팔고 싶은 메뉴의 버튼을 눌러요."; renderSell(); $("sellModal").classList.remove("hidden"); $("sellClose").focus(); }
+  function closeSell() { $("sellModal").classList.add("hidden"); $("sellBtn").focus(); }
+  function sellItem(i, all, srcEl) {
+    const b = biz(state.selected), m = b.menu[i], k = skey(b, i), h = have(b, i);
+    if (h < 1) { $("sellMsg").textContent = `「${m.n}」은 아직 만든 게 없어요. 먼저 「작업」으로 만들어요.`; return; }
+    const n = all ? h : 1, gain = n * m.p;
+    flyCoins(srcEl, $("moneyBox"), Math.min(12, 3 + Math.ceil(n / 2)));
+    state.money += gain; state.stock[k] = h - n; state.last[b.id] = { i, n, gain };
+    save(); render(); renderSell(); popMoney(gain); Music.sfx("coin");
+    const t = `${m.n} ${n}${m.u} 판매 완료! +${gain}원 🎉`;
+    $("sellMsg").textContent = t; say(t);
+  }
+  $("sellBtn").addEventListener("click", openSell);
+  $("sellClose").addEventListener("click", closeSell);
+  $("sellModal").addEventListener("click", e => { if (e.target === $("sellModal")) closeSell(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("sellModal").classList.contains("hidden")) closeSell(); });
+  $("sellRows").addEventListener("click", e => {
+    const t = e.target;
+    if (t.dataset.one !== undefined) sellItem(Number(t.dataset.one), false, t);
+    else if (t.dataset.all !== undefined) sellItem(Number(t.dataset.all), true, t);
   });
 
+  // 환불: 방금 판 것을 손님에게 돌려준다 (돈을 돌려주고 음식은 다시 돌아온다)
   $("refundBtn").addEventListener("click", () => {
-    const c = current(); if (!c) return;
-    if (!confirm(`${c.b.name} 사업을 그만두고 ${c.b.cost}원을 돌려받을까요?\n(모아 둔 ${c.b.item} ${c.s.stock}개는 사라져요)`)) return;
-    state.money += c.b.cost; c.s.built = false; c.s.stock = 0; save(); render(); popMoney(c.b.cost);
-    say(`${c.b.name} 사업을 그만두고 ${c.b.cost}원을 돌려받았어요.`);
+    const b = biz(state.selected), l = state.last[b.id];
+    if (!l) { say(`「${b.name}」에서 환불할 판매가 아직 없어요. 먼저 「판매」를 해 보세요.`); return; }
+    const m = b.menu[l.i];
+    if (state.money < l.gain) { say("돈이 모자라서 환불할 수 없어요."); return; }
+    if (!confirm(`방금 판 「${m.n} ${l.n}${m.u}」 판매를 환불할까요?\n(${l.gain}원을 돌려주고, 음식은 다시 돌아와요)`)) return;
+    flyCoins($("moneyBox"), document.querySelector(".biz.selected"), Math.min(8, 3 + Math.ceil(l.n / 2)));
+    state.money -= l.gain; state.stock[skey(b, l.i)] = have(b, l.i) + l.n; delete state.last[b.id];
+    save(); render(); popMoney(-l.gain); Music.sfx("refund");
+    say(`${m.n} ${l.n}${m.u} 환불 완료. ${l.gain}원을 돌려주고 음식이 다시 돌아왔어요.`);
   });
 
+  // 시작 · 소리
   $("playBtn").addEventListener("click", () => {
-    $("startBoard").classList.add("hidden"); $("gameBoard").classList.remove("hidden"); render();
+    $("startBoard").classList.add("hidden"); $("gameBoard").classList.remove("hidden");
+    if (!biz(state.selected)) state.selected = 1;
+    render(); Music.play(state.selected);
   });
   $("backBtn").addEventListener("click", () => {
-    $("gameBoard").classList.add("hidden"); $("startBoard").classList.remove("hidden"); render();
+    closeSell();
+    $("gameBoard").classList.add("hidden"); $("startBoard").classList.remove("hidden"); render(); Music.play("lobby");
   });
   $("resetBtn").addEventListener("click", () => {
-    if (!confirm("모은 돈과 사업이 모두 지워지고 100원부터 다시 시작해요. 괜찮아요?")) return;
+    if (!confirm("모은 돈과 만들어 둔 음식이 모두 지워지고 100원부터 다시 시작해요. 괜찮아요?")) return;
     state = freshState(); save(); render();
   });
+  $("soundBtn").addEventListener("click", () => Music.setOn(!Music.isOn()));
+  $("vol").addEventListener("input", e => Music.setVol(Number(e.target.value) / 100));
+  document.addEventListener("visibilitychange", () => { document.hidden ? Music.pause() : Music.resume(); });
 
-  render();
+  buildDecor(); buildCards(); render(); Music.label();
 </script>
 </body>
 </html>
